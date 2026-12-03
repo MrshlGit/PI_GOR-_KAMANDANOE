@@ -4,10 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') · Admin GOR Kamandanoe</title>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @stack('styles')
     <script src="{{ asset('js/admin.js') }}" defer></script>
+    <script src="{{ asset('js/admin-scroll.js') }}" defer></script>
 </head>
 <body class="admin-app">
 
@@ -30,13 +31,12 @@
 @php
     $manajemenPemesananAktif = true;
     $menu = [
-        ['Dashboard',            'grid',   'admin.dashboard',  'admin.dashboard', true],
-        ['Manajemen Akun',       'user',   'admin.akun.index', 'admin.akun.*', true],
-        ['Manajemen Turnamen',   'trophy', 'admin.turnamen.index', 'admin.turnamen.*', true],
-        ['Manajemen Lapangan',   'pin',    'admin.lapangan.index', 'admin.lapangan.*', true],
-        ['Manajemen Pemesanan',  'cal',    'admin.pemesanan.index', 'admin.pemesanan.*', $manajemenPemesananAktif],
-        ['Saran & Kritik',       'message', 'admin.saran-kritik.index', 'admin.saran-kritik.*', true],
-        ['Laporan Keuangan',     'cash',   'admin.laporan-keuangan.index', 'admin.laporan-keuangan.*', true],
+        ['Dashboard',            'grid',   'admin.dashboard',  'admin.dashboard', 'dashboard', true],
+        ['Laporan Keuangan',     'cash',   'admin.laporan-keuangan.index', 'admin.laporan-keuangan.*', 'laporan-keuangan', true],
+        ['Manajemen Pemesanan',  'cal',    'admin.pemesanan.index', 'admin.pemesanan.*', 'pemesanan', $manajemenPemesananAktif],
+        ['Manajemen Lapangan',   'pin',    'admin.lapangan.index', 'admin.lapangan.*', 'lapangan', true],
+        ['Manajemen Akun',       'user',   'admin.akun.index', 'admin.akun.*', 'akun', true],
+        ['Manajemen Turnamen',   'trophy', 'admin.turnamen.index', 'admin.turnamen.*', 'turnamen', true],
     ];
 @endphp
 
@@ -48,9 +48,12 @@
         </div>
 
         <nav class="menu">
-            @foreach ($menu as [$nama, $ikon, $rute, $pola, $aktif])
+            @foreach ($menu as [$nama, $ikon, $rute, $pola, $section, $aktif])
                 @if ($aktif)
-                <a href="{{ $rute ? route($rute) : '#' }}" @class(['on' => $pola && request()->routeIs($pola)])>
+                <a href="{{ route($rute) }}"
+                   data-admin-section="{{ $section }}"
+                   data-admin-route="{{ route($rute) }}"
+                   @class(['on' => $pola && request()->routeIs($pola)])>
                     <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
                 </a>
                 @else
@@ -72,7 +75,7 @@
         </div>
     </aside>
 
-    <main class="main">
+    <main class="main" data-admin-scroll-main>
         @yield('content')
     </main>
 </div>

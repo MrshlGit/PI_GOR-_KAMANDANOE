@@ -15,7 +15,7 @@ class SaranKritikController extends Controller
                 ->with('user:id,username')
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
-                ->paginate(15),
+                ->paginate(10),
         ]);
     }
 }

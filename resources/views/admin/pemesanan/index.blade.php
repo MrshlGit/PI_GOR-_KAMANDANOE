@@ -10,23 +10,75 @@
         <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <div class="judul">
             <h1>Manajemen Pemesanan</h1>
-            <p class="muted">Pantau jadwal, konfirmasi booking, dan catat pemesanan langsung.</p>
         </div>
     </div>
 
-    <section class="stats tiga booking-stats" aria-label="Ringkasan pemesanan">
-        <div class="box stat"><div class="h">Semua Pemesanan <i class="dot k1"></i></div><strong>{{ number_format($statistik['total'], 0, ',', '.') }}</strong><small>Seluruh riwayat booking</small></div>
-        <div class="box stat"><div class="h">Menunggu Konfirmasi <i class="dot k2"></i></div><strong>{{ number_format($statistik['menunggu'], 0, ',', '.') }}</strong><small>Perlu ditindaklanjuti</small></div>
-        <div class="box stat"><div class="h">Jadwal Hari Ini <i class="dot k3"></i></div><strong>{{ number_format($statistik['hari_ini'], 0, ',', '.') }}</strong><small>Booking pada {{ today()->format('d M Y') }}</small></div>
-        <div class="box stat"><div class="h">Pendapatan Bulan Ini <i class="dot k1"></i></div><strong class="money">Rp {{ number_format($statistik['pendapatan'], 0, ',', '.') }}</strong><small>Tidak termasuk booking batal</small></div>
-    </section>
+    <div class="booking-overview">
+        <section class="box offline-box">
+            <div class="box-h">
+                <h2>Input Pemesanan Offline</h2>
+                <span class="offline-tag">BOOKING LOKET</span>
+            </div>
+            <form method="POST" action="{{ route('admin.pemesanan.store') }}" class="offline-form" id="offline-booking-form">
+                @csrf
+                <label>
+                    <span>Nama pemesan</span>
+                    <input type="text" name="nama_pemesan" value="{{ old('nama_pemesan') }}" maxlength="100" placeholder="Nama lengkap" required>
+                    @error('nama_pemesan')<small class="field-error">{{ $message }}</small>@enderror
+                </label>
+                <label>
+                    <span>Nomor HP</span>
+                    <input type="tel" name="no_hp_pemesan" value="{{ old('no_hp_pemesan') }}" maxlength="20" placeholder="08xxxxxxxxxx" required>
+                    @error('no_hp_pemesan')<small class="field-error">{{ $message }}</small>@enderror
+                </label>
+                <label>
+                    <span>Lapangan</span>
+                    <select name="id_lapangan" required>
+                        <option value="">Pilih lapangan</option>
+                        @foreach ($lapangans as $lapangan)
+                            @if (strtolower((string) $lapangan->status_lapangan) !== 'nonaktif')
+                                <option value="{{ $lapangan->id_lapangan }}" data-price="{{ (float) $lapangan->harga_per_jam }}" @selected(old('id_lapangan') == $lapangan->id_lapangan)>{{ $lapangan->nama_lapangan }} · Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }}/jam</option>
+                            @endif
+                        @endforeach
+                    </select>
+                    @error('id_lapangan')<small class="field-error">{{ $message }}</small>@enderror
+                </label>
+                <label>
+                    <span>Tanggal main</span>
+                    <input type="date" name="tgl_main" value="{{ old('tgl_main', today()->toDateString()) }}" required>
+                    @error('tgl_main')<small class="field-error">{{ $message }}</small>@enderror
+                </label>
+                <div class="offline-schedule-fields">
+                    <label>
+                        <span>Jam mulai</span>
+                        <input type="time" name="jam_mulai" value="{{ old('jam_mulai') }}" required>
+                        @error('jam_mulai')<small class="field-error">{{ $message }}</small>@enderror
+                    </label>
+                    <label>
+                        <span>Durasi (jam)</span>
+                        <input type="number" name="durasi" min="1" max="16" value="{{ old('durasi', 1) }}" required>
+                        @error('durasi')<small class="field-error">{{ $message }}</small>@enderror
+                    </label>
+                </div>
+                <div class="offline-estimate" role="status" aria-live="polite">
+                    <span>Estimasi total</span>
+                    <strong data-offline-estimate>Rp 0</strong>
+                </div>
+                <button type="submit" class="btn kuning offline-submit">Simpan Pemesanan</button>
+            </form>
+        </section>
+
+        <section class="stats booking-stats" aria-label="Ringkasan pemesanan">
+            <div class="box stat"><div class="h">Total Booking <i class="dot k1"></i></div><strong>{{ number_format($statistik['total'], 0, ',', '.') }}</strong></div>
+            <div class="box stat"><div class="h">Menunggu <i class="dot k2"></i></div><strong>{{ number_format($statistik['menunggu'], 0, ',', '.') }}</strong></div>
+            <div class="box stat"><div class="h">Hari Ini <i class="dot k3"></i></div><strong>{{ number_format($statistik['hari_ini'], 0, ',', '.') }}</strong></div>
+            <div class="box stat"><div class="h">Pendapatan <i class="dot k1"></i></div><strong class="money">Rp {{ number_format($statistik['jumlahPendapatan'], 0, ',', '.') }}</strong></div>
+        </section>
+    </div>
 
     <section class="box booking-list">
         <div class="box-h">
-            <div>
-                <h2>Semua Pemesanan</h2>
-                <small class="muted">Cari dan saring booking berdasarkan pemesan, status, tanggal, atau lapangan.</small>
-            </div>
+            <h2>Semua Pemesanan</h2>
         </div>
         <form method="GET" action="{{ route('admin.pemesanan.index') }}" class="booking-filters">
             <label class="filter-search">
@@ -96,8 +148,8 @@
                             };
                         @endphp
                         <tr>
-                            <td><b>{{ $booking->id_booking }}</b></td>
-                            <td>
+                            <td><span class="booking-code">{{ $booking->id_booking }}</span></td>
+                            <td class="booking-customer">
                                 <b>{{ $booking->nama_pemesan ?: ($booking->user?->username ?? 'User #'.$booking->id_user) }}</b>
                                 @if ($booking->no_hp_pemesan)<small>{{ $booking->no_hp_pemesan }}</small>@endif
                             </td>
@@ -107,7 +159,7 @@
                                 <small>{{ substr((string) $booking->jam_mulai, 0, 5) }} · {{ max(1, (int) $booking->durasi) }} jam</small>
                             </td>
                             <td class="kanan">Rp {{ number_format((float) $booking->total_bayar, 0, ',', '.') }}</td>
-                            <td>
+                            <td class="booking-status">
                                 <span class="pill {{ $kelas }}">{{ $labelStatus }}</span>
                                 @if ($bukti)
                                     <small>Pembayaran: {{ $statusPembayaran }}</small>
@@ -128,9 +180,9 @@
                                         <a class="btn kuning" href="{{ $buktiUrl }}" target="_blank" rel="noopener">Lihat bukti</a>
                                     @endif
                                 @elseif ($bukti)
-                                    <span class="muted">File tidak tersedia</span>
+                                    <small class="muted">File tidak tersedia</small>
                                 @else
-                                    <span class="muted">Belum ada</span>
+                                    <small class="muted">Belum ada bukti</small>
                                 @endif
                             </td>
                             <td class="booking-actions">
@@ -162,56 +214,28 @@
             <div class="booking-pagination">{{ $bookings->links() }}</div>
         @endif
     </section>
-
-    <section class="box offline-box">
-        <div class="box-h">
-            <div>
-                <h2>Input Pemesanan Offline</h2>
-                <small class="muted">Catat booking langsung dari loket. Jadwal yang bentrok akan ditolak.</small>
-            </div>
-            <span class="offline-tag">BOOKING LOKET</span>
-        </div>
-        <form method="POST" action="{{ route('admin.pemesanan.store') }}" class="offline-form">
-            @csrf
-            <label>
-                <span>Nama pemesan</span>
-                <input type="text" name="nama_pemesan" value="{{ old('nama_pemesan') }}" maxlength="100" placeholder="Nama lengkap" required>
-                @error('nama_pemesan')<small class="field-error">{{ $message }}</small>@enderror
-            </label>
-            <label>
-                <span>Nomor HP</span>
-                <input type="tel" name="no_hp_pemesan" value="{{ old('no_hp_pemesan') }}" maxlength="20" placeholder="08xxxxxxxxxx" required>
-                @error('no_hp_pemesan')<small class="field-error">{{ $message }}</small>@enderror
-            </label>
-            <label>
-                <span>Lapangan</span>
-                <select name="id_lapangan" required>
-                    <option value="">Pilih lapangan</option>
-                    @foreach ($lapangans as $lapangan)
-                        @if (strtolower((string) $lapangan->status_lapangan) !== 'nonaktif')
-                            <option value="{{ $lapangan->id_lapangan }}" @selected(old('id_lapangan') == $lapangan->id_lapangan)>{{ $lapangan->nama_lapangan }}</option>
-                        @endif
-                    @endforeach
-                </select>
-                @error('id_lapangan')<small class="field-error">{{ $message }}</small>@enderror
-            </label>
-            <label>
-                <span>Tanggal main</span>
-                <input type="date" name="tgl_main" value="{{ old('tgl_main', today()->toDateString()) }}" required>
-                @error('tgl_main')<small class="field-error">{{ $message }}</small>@enderror
-            </label>
-            <label>
-                <span>Jam mulai</span>
-                <input type="time" name="jam_mulai" value="{{ old('jam_mulai') }}" required>
-                @error('jam_mulai')<small class="field-error">{{ $message }}</small>@enderror
-            </label>
-            <label>
-                <span>Durasi (jam)</span>
-                <input type="number" name="durasi" min="1" max="16" value="{{ old('durasi', 1) }}" required>
-                @error('durasi')<small class="field-error">{{ $message }}</small>@enderror
-            </label>
-            <p class="offline-note">Total biaya dihitung otomatis dari harga per jam lapangan. Booking loket langsung berstatus dikonfirmasi.</p>
-            <button type="submit" class="btn kuning offline-submit">Simpan Pemesanan</button>
-        </form>
-    </section>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const form = document.getElementById('offline-booking-form');
+            if (!form) return;
+
+            const court = form.elements.id_lapangan;
+            const duration = form.elements.durasi;
+            const estimate = form.querySelector('[data-offline-estimate]');
+            const formatCurrency = new Intl.NumberFormat('id-ID');
+
+            const updateEstimate = () => {
+                const price = Number(court.selectedOptions[0]?.dataset.price || 0);
+                const hours = Number(duration.value || 0);
+                estimate.textContent = `Rp ${formatCurrency.format(price * hours)}`;
+            };
+
+            court.addEventListener('change', updateEstimate);
+            duration.addEventListener('input', updateEstimate);
+            updateEstimate();
+        })();
+    </script>
+@endpush

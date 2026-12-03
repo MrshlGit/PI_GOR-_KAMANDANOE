@@ -1133,6 +1133,19 @@
     white-space: nowrap;
 }
 
+.admin-app .court-facilities.court-capacity-info {
+    grid-template-columns: 1fr;
+    margin-bottom: 11px;
+    color: #334155;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.admin-app .court-capacity-info .ic {
+    width: 20px;
+    height: 20px;
+}
+
 .court-booking-count {
     margin: 0 0 13px;
     color: #64748b;

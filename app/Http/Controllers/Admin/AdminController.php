@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin\Booking;
 use App\Models\Admin\Lapangan;
 use App\Models\Admin\Turnamen;
+use App\Models\SaranKritik;
 use App\Models\User\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,13 @@ class AdminController extends Controller
             'booking' => Booking::terbaru(6),
             'lapangan' => Lapangan::denganStatus(),
             'grafik' => Booking::grafik('hari'),
+            'saranKritik' => SaranKritik::query()
+                ->with('user:id,username')
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->limit(3)
+                ->get(),
+            'jumlahSaranKritik' => SaranKritik::query()->count(),
         ]);
     }
 

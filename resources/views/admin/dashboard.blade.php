@@ -1,6 +1,10 @@
 @extends('layouts.admin')
 @section('title', 'Dashboard')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin-saran-kritik.css') }}">
+@endpush
+
 @section('content')
     @php
         $pendapatan = (float) $statistik['pendapatan_bulan_ini'];
@@ -19,10 +23,6 @@
     <div class="top">
         <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <div class="judul"><h1>Dashboard</h1></div>
-        <label class="search">
-            <svg class="ic"><use href="#i-search"/></svg>
-            <input id="cari" type="text" placeholder="Cari aktivitas, pengguna...">
-        </label>
     </div>
 
     <div class="dashboard-grid">
@@ -126,4 +126,13 @@
             </ul>
         </section>
     </div>
+
+    @include('admin.saran-kritik._panel', [
+        'jumlahSaranKritik' => $jumlahSaranKritik,
+        'tampilkanJumlah' => false,
+        'tampilkanPagination' => false,
+        'tampilkanLinkSemua' => true,
+        'judulPanel' => 'Saran & Kritik Terbaru',
+        'idPanel' => 'dashboard-feedback-panel-title',
+    ])
 @endsection

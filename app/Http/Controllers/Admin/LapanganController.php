@@ -21,7 +21,7 @@ class LapanganController extends Controller
         $tanggal = $request->validated()['tanggal'] ?? today()->toDateString();
 
         $lapangans = Lapangan::orderBy('id_lapangan')->get();
-        $jam = range(7, 22);
+        $jam = range(8, 22);
         $jadwal = Lapangan::jadwalUntukTanggal($tanggal, $jam);
         $slotRows = [];
 

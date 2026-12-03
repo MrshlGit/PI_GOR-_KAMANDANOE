@@ -1,24 +1,14 @@
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-$('#burger')?.addEventListener('click', e => { e.stopPropagation(); $('#sb').classList.toggle('open'); });
 document.addEventListener('click', e => {
+  const burger = e.target.closest('.burger');
   const sb = $('#sb');
+  if (burger) {
+    sb?.classList.toggle('open');
+    return;
+  }
   if (sb && !sb.contains(e.target)) sb.classList.remove('open');
-});
-
-$('#cari')?.addEventListener('input', e => {
-  const q = e.target.value.toLowerCase().trim();
-  $$('#tbody tr').forEach(r => { r.hidden = q !== '' && !r.textContent.toLowerCase().includes(q); });
-});
-
-$$('[data-count]').forEach(el => {
-  const n = +el.dataset.count, mulai = performance.now(), durasi = 900;
-  (function f(now) {
-    const p = Math.min((now - mulai) / durasi, 1);
-    el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))).toLocaleString('id-ID');
-    if (p < 1) requestAnimationFrame(f);
-  })(mulai);
 });
 
 const bukaModal = modal => {
@@ -65,7 +55,11 @@ document.addEventListener('click', e => {
 
   const pemicu = e.target.closest('[data-modal]');
   if (pemicu) {
-    const modal = $('#' + pemicu.dataset.modal);
+    const section = pemicu.closest('.admin-scroll-section');
+    const modal = section
+      ? $$('.modal', section).find(element => element.id === pemicu.dataset.modal)
+      : $('#' + pemicu.dataset.modal);
+    if (!modal) return;
     if (pemicu.dataset.status) modal.dataset.status = pemicu.dataset.status;
     const form = $('form', modal);
     form?.reset();
@@ -99,95 +93,107 @@ if (toast) {
   }, 3500);
 }
 
-const grafik = $('#grafik');
-if (grafik) {
-  const area = $('#grafik-area');
-  const ket = $('#grafik-ket');
-  const tombol = $$('[data-periode]', grafik);
-
-  const gambar = d => {
-    const maks = Math.max(1, ...d.data.map(t => t.jumlah));
-    area.style.setProperty('--kolom', d.data.length);
-    area.innerHTML = d.data.map((t, i) => {
-      const tinggi = t.jumlah ? Math.max(4, (t.jumlah / maks) * 100) : 0;
-      return `<div class="day" title="${t.judul}: ${t.jumlah} booking">
-        <span class="lbl">${t.label}</span>
-        <div class="bars" style="--n:${i}"><i style="height:${tinggi}%"></i></div>
-        <b class="nilai">${t.jumlah}</b>
-      </div>`;
-    }).join('');
-    ket.textContent = `${d.keterangan} · ${d.total} booking`;
-  };
-
-  gambar(JSON.parse(grafik.dataset.awal));
-
-  tombol.forEach(btn => btn.addEventListener('click', async () => {
-    if (btn.classList.contains('on')) return;
-    const sebelumnya = tombol.find(t => t.classList.contains('on'));
-    tombol.forEach(t => t.classList.toggle('on', t === btn));
-    area.classList.add('muat');
-    try {
-      const res = await fetch(`${grafik.dataset.url}?periode=${btn.dataset.periode}`, { headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(res.status);
-      gambar(await res.json());
-    } catch {
-      tombol.forEach(t => t.classList.toggle('on', t === sebelumnya));
-      ket.textContent = 'Gagal memuat grafik, coba lagi.';
-    }
-    area.classList.remove('muat');
-  }));
-}
-
-const kalender = $('#admin-calendar');
-if (kalender) {
-  const labelBulan = $('[data-calendar-month]', kalender);
-  const areaTanggal = $('[data-calendar-days]', kalender);
-  const tanggal = new Date();
-  tanggal.setDate(1);
-
-  const renderKalender = () => {
-    const tahun = tanggal.getFullYear();
-    const bulan = tanggal.getMonth();
-    const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
-    const hariIni = new Date();
-    const fragmen = document.createDocumentFragment();
-
-    labelBulan.textContent = tanggal.toLocaleDateString('id-ID', {
-      month: 'long',
-      year: 'numeric'
-    });
-    areaTanggal.setAttribute('aria-label', `Tanggal bulan ${labelBulan.textContent}`);
-
-    for (let i = 0; i < tanggal.getDay(); i++) {
-      const kosong = document.createElement('span');
-      kosong.className = 'calendar-empty';
-      kosong.setAttribute('aria-hidden', 'true');
-      fragmen.appendChild(kosong);
-    }
-
-    for (let hari = 1; hari <= jumlahHari; hari++) {
-      const sel = document.createElement('span');
-      const hariAktif = hari === hariIni.getDate()
-        && bulan === hariIni.getMonth()
-        && tahun === hariIni.getFullYear();
-
-      sel.className = `calendar-day${hariAktif ? ' hari-ini' : ''}`;
-      sel.textContent = hari;
-      if (hariAktif) sel.setAttribute('aria-current', 'date');
-      fragmen.appendChild(sel);
-    }
-
-    areaTanggal.replaceChildren(fragmen);
-  };
-
-  $('[data-calendar-prev]', kalender).addEventListener('click', () => {
-    tanggal.setMonth(tanggal.getMonth() - 1);
-    renderKalender();
-  });
-  $('[data-calendar-next]', kalender).addEventListener('click', () => {
-    tanggal.setMonth(tanggal.getMonth() + 1);
-    renderKalender();
+const initAdminDashboard = (root = document) => {
+  $$('[data-count]', root).forEach(element => {
+    const number = +element.dataset.count;
+    const start = performance.now();
+    const duration = 900;
+    (function animate(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      element.textContent = Math.round(number * (1 - Math.pow(1 - progress, 3))).toLocaleString('id-ID');
+      if (progress < 1) requestAnimationFrame(animate);
+    })(start);
   });
 
-  renderKalender();
-}
+  const grafik = $('#grafik', root);
+  if (grafik) {
+    const area = $('#grafik-area', grafik);
+    const caption = $('#grafik-ket', grafik);
+    const buttons = $$('[data-periode]', grafik);
+
+    const renderChart = data => {
+      const maximum = Math.max(1, ...data.data.map(item => item.jumlah));
+      area.style.setProperty('--kolom', data.data.length);
+      area.innerHTML = data.data.map((item, index) => {
+        const height = item.jumlah ? Math.max(4, (item.jumlah / maximum) * 100) : 0;
+        return `<div class="day" title="${item.judul}: ${item.jumlah} booking">
+          <span class="lbl">${item.label}</span>
+          <div class="bars" style="--n:${index}"><i style="height:${height}%"></i></div>
+          <b class="nilai">${item.jumlah}</b>
+        </div>`;
+      }).join('');
+      caption.textContent = `${data.keterangan} · ${data.total} booking`;
+    };
+
+    renderChart(JSON.parse(grafik.dataset.awal));
+    buttons.forEach(button => button.addEventListener('click', async () => {
+      if (button.classList.contains('on')) return;
+      const previous = buttons.find(item => item.classList.contains('on'));
+      buttons.forEach(item => item.classList.toggle('on', item === button));
+      area.classList.add('muat');
+      try {
+        const response = await fetch(`${grafik.dataset.url}?periode=${button.dataset.periode}`, {
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error(response.status);
+        renderChart(await response.json());
+      } catch {
+        buttons.forEach(item => item.classList.toggle('on', item === previous));
+        caption.textContent = 'Gagal memuat grafik, coba lagi.';
+      }
+      area.classList.remove('muat');
+    }));
+  }
+
+  const calendar = $('#admin-calendar', root);
+  if (!calendar) return;
+
+  const monthLabel = $('[data-calendar-month]', calendar);
+  const daysArea = $('[data-calendar-days]', calendar);
+  const date = new Date();
+  date.setDate(1);
+
+  const renderCalendar = () => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const dayCount = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    const fragment = document.createDocumentFragment();
+
+    monthLabel.textContent = date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    daysArea.setAttribute('aria-label', `Tanggal bulan ${monthLabel.textContent}`);
+
+    for (let index = 0; index < date.getDay(); index++) {
+      const empty = document.createElement('span');
+      empty.className = 'calendar-empty';
+      empty.setAttribute('aria-hidden', 'true');
+      fragment.appendChild(empty);
+    }
+
+    for (let day = 1; day <= dayCount; day++) {
+      const cell = document.createElement('span');
+      const isToday = day === today.getDate()
+        && month === today.getMonth()
+        && year === today.getFullYear();
+      cell.className = `calendar-day${isToday ? ' hari-ini' : ''}`;
+      cell.textContent = day;
+      if (isToday) cell.setAttribute('aria-current', 'date');
+      fragment.appendChild(cell);
+    }
+
+    daysArea.replaceChildren(fragment);
+  };
+
+  $('[data-calendar-prev]', calendar).addEventListener('click', () => {
+    date.setMonth(date.getMonth() - 1);
+    renderCalendar();
+  });
+  $('[data-calendar-next]', calendar).addEventListener('click', () => {
+    date.setMonth(date.getMonth() + 1);
+    renderCalendar();
+  });
+  renderCalendar();
+};
+
+window.initAdminDashboard = initAdminDashboard;
+initAdminDashboard();

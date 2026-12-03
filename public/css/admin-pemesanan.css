@@ -1,25 +1,33 @@
+.booking-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 18px;
+}
 .booking-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    margin: 0;
+    justify-self: end;
 }
-.booking-stats .stat strong {
-    font-size: 1.75rem;
-}
-.booking-stats .stat strong.money {
-    font-size: 1.3rem;
-    overflow-wrap: anywhere;
+.booking-stats .box {
+    min-height: 156px;
+    padding: 16px;
 }
 .booking-list {
-    margin-bottom: 22px;
+    min-width: 0;
+    margin: 0;
+}
+.booking-overview + .booking-list {
+    margin-top: 22px;
 }
 .booking-filters {
     display: grid;
-    grid-template-columns: minmax(210px, 1.5fr) repeat(
-            3,
-            minmax(130px, 1fr)
-        ) auto;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 0.8fr)) auto;
+    gap: 12px;
     align-items: end;
-    margin: 0 0 16px;
+    margin: 0 0 18px;
 }
 .booking-filters label,
 .offline-form label {
@@ -63,28 +71,86 @@
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
+    padding: 8px 10px;
 }
 .booking-table {
-    min-width: 1040px;
+    width: 100%;
+    min-width: 1180px;
+    table-layout: fixed;
+    font-size: 0.72rem;
+}
+.booking-table th,
+.booking-table td {
+    padding: 11px 10px;
+    overflow-wrap: anywhere;
+}
+.booking-table th:first-child {
+    width: 16%;
+}
+.booking-table th:nth-child(2) {
+    width: 14%;
+}
+.booking-table th:nth-child(3) {
+    width: 12%;
+}
+.booking-table th:nth-child(4) {
+    width: 16%;
+}
+.booking-table th:nth-child(5) {
+    width: 11%;
+}
+.booking-table th:nth-child(6) {
+    width: 13%;
+}
+.booking-table th:nth-child(7) {
+    width: 9%;
+}
+.booking-table th:nth-child(8) {
+    width: 9%;
 }
 .booking-table td.kanan,
 .booking-table th.kanan {
     text-align: right;
 }
-.booking-table td:first-child {
-    white-space: nowrap;
-    font-size: 0.73rem;
+.booking-customer b,
+.booking-schedule b {
+    display: block;
+}
+.booking-code {
+    display: inline-block;
+    max-width: 100%;
+    margin-bottom: 4px;
+    padding: 2px 5px;
+    border-radius: 7px;
+    background: var(--o-l);
+    color: var(--o-d);
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.booking-table .booking-status .pill {
+    min-width: 0;
+    padding: 4px 7px;
+    white-space: normal;
+}
+.booking-table .booking-status small {
+    overflow-wrap: anywhere;
+}
+.booking-table .booking-proof {
+    white-space: normal;
+}
+.booking-table .booking-proof-image img {
+    width: 64px;
+    height: 44px;
 }
 .booking-table .booking-actions {
     text-align: right;
-    white-space: nowrap;
+    vertical-align: middle;
 }
 .booking-table td small {
     display: block;
     margin-top: 4px;
-}
-.booking-table .booking-proof {
-    white-space: nowrap;
 }
 .booking-proof .btn {
     padding: 6px 9px;
@@ -109,15 +175,19 @@
     object-fit: cover;
 }
 .booking-actions form {
-    display: inline-flex;
-    vertical-align: middle;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
 }
 .booking-actions form + form {
-    margin-left: 7px;
+    margin-top: 4px;
 }
 .booking-actions .btn {
-    padding: 5px 8px;
-    font-size: 0.67rem;
+    max-width: 100%;
+    padding: 5px 6px;
+    font-size: 0.62rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .confirm-btn {
     background: #fff;
@@ -166,7 +236,8 @@
     opacity: 0.45;
 }
 .offline-box {
-    max-width: 900px;
+    min-width: 0;
+    padding: 18px;
 }
 .offline-tag {
     padding: 5px 9px;
@@ -181,31 +252,40 @@
 .offline-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 13px 16px;
+    gap: 14px;
+}
+.offline-schedule-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    grid-column: 1/-1;
 }
 .field-error {
     color: var(--o-d);
     font-size: 0.68rem;
     font-weight: 600;
 }
-.offline-note {
-    grid-column: 1/-1;
-    margin: 0;
-    padding: 10px 12px;
-    border: 2px solid var(--ink);
-    border-radius: 3px;
-    background: #fff;
-    box-shadow: 3px 3px 0 var(--ink);
-    font-size: 0.73rem;
-    line-height: 1.5;
+.offline-estimate {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--ink-border);
+    border-radius: 9px;
+    background: var(--o-l);
+    font-size: 0.72rem;
+    min-width: 0;
+}
+.offline-estimate strong {
+    text-align: right;
+    font-size: 0.82rem;
 }
 .offline-submit {
-    justify-self: start;
+    width: 100%;
+    grid-column: 2;
 }
-@media (max-width: 1050px) {
-    .booking-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+@media (max-width: 1100px) {
     .booking-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -213,29 +293,34 @@
         grid-column: 1/-1;
     }
     .filter-actions {
-        align-self: end;
+        justify-content: flex-end;
+    }
+}
+@media (max-width: 1100px) {
+    .booking-overview {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 @media (max-width: 600px) {
-    .booking-stats {
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-    }
     .booking-stats .box {
-        padding: 13px;
+        padding: 12px;
     }
     .booking-stats .stat strong {
-        font-size: 1.45rem;
+        font-size: 1.4rem;
     }
-    .booking-stats .stat strong.money {
-        font-size: 1.1rem;
-    }
-    .booking-filters,
-    .offline-form {
+    .booking-filters {
         grid-template-columns: 1fr;
     }
-    .filter-search,
-    .offline-note {
+    .offline-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .offline-schedule-fields {
+        grid-column: auto;
+    }
+    .offline-submit {
+        grid-column: auto;
+    }
+    .filter-search {
         grid-column: auto;
     }
     .filter-actions {
@@ -248,7 +333,7 @@
     .offline-box {
         padding: 14px;
     }
-    .offline-submit {
-        width: 100%;
+    .booking-table {
+        min-width: 1180px;
     }
 }

@@ -44,6 +44,24 @@ class AdminPemesananTest extends TestCase
             $table->timestamp('created_at')->nullable();
         });
 
+        Schema::create('detail_item_booking', function (Blueprint $table) {
+            $table->string('id_detail', 36)->primary();
+            $table->string('id_booking', 20);
+            $table->decimal('subtotal', 10, 2);
+            $table->string('id_produk')->nullable();
+            $table->unsignedInteger('kuantitas');
+        });
+
+        Schema::create('pembayaran', function (Blueprint $table) {
+            $table->string('id_pembayaran', 36)->primary();
+            $table->date('tgl_bayar');
+            $table->string('id_detail_item_booking', 36);
+            $table->string('metode_bayar');
+            $table->string('status_pembayaran');
+            $table->string('bukti_transfer')->nullable();
+            $table->timestamp('created_at')->nullable();
+        });
+
         $this->admin = User::create([
             'username' => 'Admin',
             'password' => 'password',
@@ -78,7 +96,85 @@ class AdminPemesananTest extends TestCase
             ->assertOk()
             ->assertSee('Manajemen Pemesanan')
             ->assertSee('BOOKING-1')
-            ->assertSee('Konfirmasi');
+            ->assertSee('Konfirmasi')
+            ->assertSeeInOrder([
+                'KODE',
+                'PEMESAN',
+                'LAPANGAN',
+                'JADWAL',
+                'TOTAL',
+                'STATUS',
+                'BUKTI BAYAR',
+                'AKSI',
+            ]);
+    }
+
+    public function test_booking_stats_show_total_pending_today_and_financial_summary(): void
+    {
+        $customer = User::create([
+            'username' => 'Pelanggan',
+            'password' => 'password',
+            'role' => 'user',
+        ]);
+
+        Booking::create([
+            'id_booking' => 'BOOKING-PAID',
+            'id_user' => $customer->id,
+            'id_lapangan' => '1',
+            'tgl_main' => today()->toDateString(),
+            'jam_mulai' => '09:00:00',
+            'durasi' => 1,
+            'status_booking' => 'lunas',
+            'total_bayar' => 50000,
+        ]);
+        Booking::create([
+            'id_booking' => 'BOOKING-CANCELLED',
+            'id_user' => $customer->id,
+            'id_lapangan' => '1',
+            'tgl_main' => today()->toDateString(),
+            'jam_mulai' => '10:00:00',
+            'durasi' => 1,
+            'status_booking' => 'batal',
+            'total_bayar' => 50000,
+        ]);
+        Booking::create([
+            'id_booking' => 'BOOKING-WAITING',
+            'id_user' => $customer->id,
+            'id_lapangan' => '1',
+            'tgl_main' => today()->toDateString(),
+            'jam_mulai' => '11:00:00',
+            'durasi' => 1,
+            'status_booking' => 'menunggu',
+            'total_bayar' => 50000,
+        ]);
+        DB::table('pesanans')->insert([
+            'id_user' => $customer->id,
+            'status' => 'selesai',
+            'status_pembayaran' => 'Lunas',
+            'subtotal' => 25000,
+            'total' => 25000,
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.index'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Input Pemesanan Offline',
+                'Total Booking',
+                'Menunggu',
+                'Hari Ini',
+                'Pendapatan',
+                'Semua Pemesanan',
+            ]);
+
+        $response->assertViewHas('statistik', fn (array $statistik): bool =>
+            $statistik['total'] === 3
+            && $statistik['menunggu'] === 1
+            && $statistik['hari_ini'] === 3
+            && (float) $statistik['jumlahPendapatan'] === 75000.0
+            && $statistik['jumlahTransaksi'] === 2
+            && $statistik['jumlahPelanggan'] === 1
+        );
     }
 
     public function test_admin_can_create_offline_booking_and_cannot_double_book(): void
@@ -137,24 +233,6 @@ class AdminPemesananTest extends TestCase
 
     public function test_admin_can_verify_payment_for_booking_waiting_verification(): void
     {
-        Schema::create('detail_item_booking', function (Blueprint $table) {
-            $table->string('id_detail', 36)->primary();
-            $table->string('id_booking', 20);
-            $table->decimal('subtotal', 10, 2);
-            $table->string('id_produk')->nullable();
-            $table->unsignedInteger('kuantitas');
-        });
-
-        Schema::create('pembayaran', function (Blueprint $table) {
-            $table->string('id_pembayaran', 36)->primary();
-            $table->date('tgl_bayar');
-            $table->string('id_detail_item_booking', 36);
-            $table->string('metode_bayar');
-            $table->string('status_pembayaran');
-            $table->string('bukti_transfer')->nullable();
-            $table->timestamp('created_at')->nullable();
-        });
-
         $olderBooking = Booking::create([
             'id_booking' => 'BOOKING-OLDER',
             'id_user' => $this->admin->getKey(),
@@ -254,7 +332,7 @@ class AdminPemesananTest extends TestCase
                 ->assertOk()
                 ->assertSeeInOrder(['BOOKING-VERIFY', 'BOOKING-TIED', 'BOOKING-OLDER'])
                 ->assertSee('Menunggu Verifikasi')
-                ->assertSee('Verifikasi pembayaran');
+                ->assertSee('Verifikasi');
 
             $this->actingAs($this->admin)
                 ->get(route('admin.pemesanan.index', ['status' => 'menunggu_verifikasi']))

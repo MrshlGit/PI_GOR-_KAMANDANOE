@@ -10,7 +10,6 @@
         <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <div class="judul">
             <h1>Daftar Event</h1>
-            <p class="muted">Lihat dan kelola turnamen GOR Kamandanoe.</p>
         </div>
         <button type="button" class="admin-tn-create-button" data-open="admin-tn-create">+ Buat Event</button>
     </div>

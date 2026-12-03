@@ -23,9 +23,21 @@ class FinanceReportService
     public function build(string $periode): array
     {
         $pendapatanBooking = (float) $this->paidBookings()->sum('booking.total_bayar');
+        $lapangans = Lapangan::query()->orderBy('id_lapangan')->get();
+
+        return [
+            'periode' => $periode,
+            'grafik' => $this->grafikPendapatanLapangan($periode, $lapangans),
+            'kategoriPenjualan' => $this->kategoriPenjualan($pendapatanBooking),
+            'topPelanggan' => $this->topPelanggan(),
+        ];
+    }
+
+    public function summary(): array
+    {
+        $pendapatanBooking = (float) $this->paidBookings()->sum('booking.total_bayar');
         $pendapatanPesanan = (float) $this->paidOrders()->sum('pesanans.total');
         $customerIds = $this->customerIds();
-        $lapangans = Lapangan::query()->orderBy('id_lapangan')->get();
 
         return [
             'jumlahPendapatan' => $pendapatanBooking + $pendapatanPesanan,
@@ -34,10 +46,6 @@ class FinanceReportService
                 ->where('role', 'user')
                 ->whereIn('id', $customerIds)
                 ->count(),
-            'periode' => $periode,
-            'grafik' => $this->grafikPendapatanLapangan($periode, $lapangans),
-            'kategoriPenjualan' => $this->kategoriPenjualan($pendapatanBooking),
-            'topPelanggan' => $this->topPelanggan(),
         ];
     }
 

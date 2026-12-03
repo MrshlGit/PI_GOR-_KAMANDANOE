@@ -10,6 +10,7 @@ use App\Models\Admin\Booking;
 use App\Models\Admin\Lapangan;
 use App\Services\Admin\BookingManagementService;
 use App\Services\Admin\BookingPaymentProofService;
+use App\Services\Admin\FinanceReportService;
 use App\Services\BookingPaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,8 @@ class PemesananController extends Controller
 {
     public function index(
         BookingFilterRequest $request,
-        BookingPaymentProofService $paymentProofs
+        BookingPaymentProofService $paymentProofs,
+        FinanceReportService $financeReports
     ): View {
         $filter = $request->validated();
         $bookingQuery = Booking::daftarAdmin($filter);
@@ -74,10 +76,15 @@ class PemesananController extends Controller
 
         $paymentProofs->attachTo($bookings);
 
-        $statistik = Booking::statistikAdmin();
-        $statistik['menunggu'] = Booking::query()
-            ->whereRaw('LOWER(status_booking) IN (?, ?)', ['menunggu', 'menunggu_verifikasi'])
-            ->count();
+        $statistik = [
+            'total' => Booking::count(),
+            'menunggu' => Booking::query()
+                ->whereIn(DB::raw('LOWER(status_booking)'), ['menunggu', 'menunggu_verifikasi'])
+                ->count(),
+            'hari_ini' => Booking::query()
+                ->whereDate('tgl_main', today())
+                ->count(),
+        ] + $financeReports->summary();
 
         $statusList = Booking::STATUS;
         array_splice($statusList, 1, 0, ['menunggu_verifikasi']);

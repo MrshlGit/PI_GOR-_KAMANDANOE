@@ -70,7 +70,7 @@ class AdminLaporanKeuanganTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_financial_report_uses_paid_sales_and_lists_payment_proofs(): void
+    public function test_financial_report_uses_paid_sales_without_duplicate_booking_details(): void
     {
         $admin = $this->createUser('finance-admin', 'admin');
         $customer = $this->createUser('finance-customer', 'user');
@@ -189,18 +189,23 @@ class AdminLaporanKeuanganTest extends TestCase
 
         $report
             ->assertOk()
-            ->assertSee('Jumlah Pendapatan')
-            ->assertSee('Rp 210.000')
+            ->assertSeeInOrder([
+                'Dashboard',
+                'Laporan Keuangan',
+                'Manajemen Pemesanan',
+                'Manajemen Lapangan',
+            ])
             ->assertSee('Grafik Nilai Pemesanan Lapangan')
-            ->assertSee('Total Transaksi')
-            ->assertSee('Belum ada data')
-            ->assertSee('Total Pelanggan')
             ->assertSee('Top 5 Akun')
             ->assertSee('finance-customer')
             ->assertSee('Pemesanan Konsumsi')
             ->assertSee('Penyewaan Alat')
             ->assertSee('href="'.route('admin.laporan-keuangan.index').'"', false)
-            ->assertSee(route('admin.laporan-keuangan.bukti', 'PAYMENT-PAID'), false)
+            ->assertDontSee('Jumlah Pendapatan')
+            ->assertDontSee('Total Transaksi')
+            ->assertDontSee('Total Pelanggan')
+            ->assertDontSee('Total Pengeluaran')
+            ->assertDontSee('Data Pemesanan dan Bukti Pembayaran')
             ->assertDontSee('Rp 260.000');
         $report->assertViewHas('grafik', function (array $grafik): bool {
             $valuesToday = $grafik['periods'][count($grafik['periods']) - 1]['values'];

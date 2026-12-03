@@ -17,6 +17,29 @@
     width: 21px;
     height: 21px;
 }
+.feedback-back {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border: 1px solid #efdfd2;
+    border-radius: 10px;
+    background: #fffaf5;
+    color: #85430f;
+    font-size: 0.84rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+.feedback-back:hover {
+    border-color: #efc8aa;
+    background: #fff3e8;
+}
+.feedback-back span {
+    font-size: 1.15rem;
+    line-height: 1;
+}
 .feedback-panel {
     overflow: hidden;
     padding: 22px;
@@ -55,6 +78,14 @@
     color: #76543d;
     font-size: 0.73rem;
     font-weight: 600;
+}
+.feedback-panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.feedback-view-all {
+    white-space: nowrap;
 }
 .feedback-grid {
     display: grid;
@@ -295,6 +326,10 @@
     }
     .feedback-count {
         padding: 8px 11px;
+    }
+    .feedback-panel-actions {
+        width: 100%;
+        justify-content: space-between;
     }
     .feedback-card-footer {
         flex-wrap: wrap;

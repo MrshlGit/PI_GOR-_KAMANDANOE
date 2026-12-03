@@ -10,7 +10,6 @@
         <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <div class="judul">
             <h1>Manajemen Lapangan</h1>
-            <p class="muted">Pantau jadwal dan kelola fasilitas lapangan.</p>
         </div>
     </div>
 
@@ -19,9 +18,7 @@
             <div class="section-heading">
                 <div class="schedule-heading">
                     <h2>Jadwal Lapangan</h2>
-                    <span class="matrix-badge">Jadwal harian</span>
                 </div>
-                <p>Pilih slot untuk melihat detail atau menindaklanjuti pemesanan.</p>
             </div>
             <form method="GET" action="{{ route('admin.lapangan.index') }}" class="date-filter">
                 <label for="tanggal-jadwal">Tanggal</label>
@@ -31,7 +28,7 @@
         </div>
 
         <div class="schedule-meta">
-            <p class="schedule-hint">Jam operasional: <strong>07.00–23.00 WIB</strong></p>
+            <p class="schedule-hint">Jam operasional: <strong>08.00–23.00 WIB</strong></p>
             <div class="schedule-legend" aria-label="Keterangan status jadwal">
                 <span><i class="legend-dot available"></i>Tersedia</span>
                 <span><i class="legend-dot pending"></i>Menunggu konfirmasi</span>
@@ -102,7 +99,6 @@
         <div class="box-h">
             <div class="section-heading">
                 <h2>Status &amp; Konfigurasi Lapangan</h2>
-                <p>Informasi fasilitas dan status pemesanan untuk {{ \Carbon\Carbon::parse($tanggal)->locale('id')->translatedFormat('j F Y') }}.</p>
             </div>
             <button type="button" class="btn kuning court-add-button" data-modal="m-tambah">+ Tambah Lapangan</button>
         </div>
@@ -159,22 +155,10 @@
                                 <span>Siap pakai</span>
                             @endif
                         </div>
-                        <ul class="court-facilities" aria-label="Fasilitas lapangan">
+                        <ul class="court-facilities court-capacity-info" aria-label="Kapasitas lapangan">
                             <li>
                                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                                 <span>Maks. {{ $lapangan->kapasitas }} orang</span>
-                            </li>
-                            <li>
-                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M8 14.5A7 7 0 1 1 16 14.5c-.9.7-1 1.5-1 1.5H9s-.1-.8-1-1.5Z"/></svg>
-                                <span>LED 500 Lux</span>
-                            </li>
-                            <li>
-                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 4 4"/><path d="M12 2v3M4.93 4.93l2.12 2.12M2 12h3M4.93 19.07l2.12-2.12M12 22v-3M19.07 19.07l-2.12-2.12M22 12h-3M19.07 4.93l-2.12 2.12"/></svg>
-                                <span>AC</span>
-                            </li>
-                            <li>
-                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 19h18M5 5v14M19 5v14M5 8h14M5 12h14M5 16h14"/></svg>
-                                <span>Net standar BWF</span>
                             </li>
                         </ul>
                         <p class="court-booking-count">{{ $bookingsLapangan->count() }} jadwal pada tanggal ini</p>

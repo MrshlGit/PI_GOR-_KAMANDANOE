@@ -80,7 +80,16 @@ class AdminLapanganTest extends TestCase
             ->assertSee('data-jam="09:00 - 11:00"', false)
             ->assertSee('data-pesan="Lapangan ini belum dipesan."', false)
             ->assertSee('Lapangan ini belum dipesan.')
-            ->assertSee('img/images.jpg');
+            ->assertSee('img/images.jpg')
+            ->assertSee('Jam operasional:')
+            ->assertSee('08.00–23.00 WIB')
+            ->assertDontSee('07:00')
+            ->assertDontSee('Jadwal harian')
+            ->assertDontSee('Pilih slot untuk melihat detail atau menindaklanjuti pemesanan.')
+            ->assertDontSee('Pantau jadwal dan kelola fasilitas lapangan.')
+            ->assertDontSee('Informasi fasilitas dan status pemesanan untuk')
+            ->assertSee('Maks. 4 orang')
+            ->assertDontSee('LED 500 Lux');
     }
 
     public function test_online_booking_is_saved_and_visible_in_admin_court_schedule(): void

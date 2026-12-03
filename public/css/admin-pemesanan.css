@@ -1,19 +1,15 @@
 .booking-overview {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
-    gap: 18px;
+    gap: 16px;
 }
 .booking-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 12px;
     width: 100%;
     margin: 0;
-    justify-self: end;
-}
-.booking-stats .box {
-    min-height: 156px;
-    padding: 16px;
+    justify-self: stretch;
 }
 .booking-list {
     min-width: 0;

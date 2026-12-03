@@ -148,6 +148,9 @@
   };
 
   const setActiveLink = sectionId => {
+    main.querySelectorAll('.admin-scroll-section').forEach(section => {
+      section.classList.toggle('is-active', section.id === sectionId);
+    });
     links.forEach(link => {
       const isActive = `admin-section-${link.dataset.adminSection}` === sectionId;
       link.classList.toggle('on', isActive);
@@ -177,9 +180,10 @@
 
   const observeSection = section => {
     const revealTargets = section.querySelectorAll(
-      '.admin-section-heading, .top, .box, .stats > .stat, .admin-tn-card, .feedback-card, .court-card'
+      '.admin-section-heading, .top, .box, .stats > .stat, .admin-tn-tabs > *, .tabs > *, .tbl tbody tr, .admin-tn-card, .feedback-card, .court-card'
     );
     revealTargets.forEach((element, index) => {
+      element.style.setProperty('--reveal-order', index);
       element.classList.add('admin-reveal-pending');
       if (element.matches('.admin-tn-card, .feedback-card, .court-card')) {
         element.classList.add(index % 2 === 0 ? 'admin-reveal-from-left' : 'admin-reveal-from-right');

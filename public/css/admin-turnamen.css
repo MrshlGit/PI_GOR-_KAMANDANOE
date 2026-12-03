@@ -19,8 +19,8 @@
     text-decoration: none;
 }
 .admin-tn-tabs a.on {
-    background: #243fbb;
-    border-color: #243fbb;
+    background: var(--o, #f98a2e);
+    border-color: var(--o, #f98a2e);
     color: #fff;
 }
 .admin-tn-tabs b {
@@ -82,8 +82,8 @@
     color: #a8372e;
 }
 .admin-tn-state.berakhir {
-    background: #e8ecf8;
-    color: #384b91;
+    background: var(--o-l, #fff1e5);
+    color: var(--o-d, #e97a1d);
 }
 .admin-tn-state.arsip {
     background: #efeae4;
@@ -106,7 +106,7 @@
     cursor: pointer;
 }
 .admin-tn-approve {
-    background: #243fbb;
+    background: var(--o, #f98a2e);
     color: #fff;
 }
 .admin-tn-reject {
@@ -139,7 +139,7 @@
 .admin-tn-submit {
     border: 0;
     border-radius: 8px;
-    background: #243fbb;
+    background: var(--o, #f98a2e);
     color: #fff;
     font: inherit;
     font-weight: 700;
@@ -175,9 +175,9 @@
     padding: 11px 15px;
 }
 .admin-tn-tabs a.on {
-    color: #243fbb;
+    color: var(--o-d, #e97a1d);
     background: transparent;
-    box-shadow: inset 0 -2px #243fbb;
+    box-shadow: inset 0 -2px var(--o, #f98a2e);
 }
 .admin-tn-tabs b {
     padding: 2px 7px;
@@ -201,8 +201,8 @@
 }
 .admin-tn-search input:focus {
     outline: 0;
-    border-color: #243fbb;
-    box-shadow: 0 0 0 3px rgba(36, 63, 187, .12);
+    border-color: var(--o, #f98a2e);
+    box-shadow: 0 0 0 3px var(--o-l, #fff1e5);
 }
 .admin-tn-search button {
     padding: 0 16px;
@@ -227,7 +227,7 @@
     flex-direction: column;
     gap: 5px;
     color: #fff;
-    background: linear-gradient(135deg, #6679d1, #243fbb);
+    background: linear-gradient(135deg, #ffb56f, var(--o-d, #e97a1d));
 }
 .admin-tn-poster-placeholder span {
     font-size: .58rem;
@@ -366,8 +366,8 @@
 .admin-tn-dialog select:focus,
 .admin-tn-dialog textarea:focus {
     outline: 0;
-    border-color: #243fbb;
-    box-shadow: 0 0 0 3px rgba(36, 63, 187, .12);
+    border-color: var(--o, #f98a2e);
+    box-shadow: 0 0 0 3px var(--o-l, #fff1e5);
 }
 .admin-tn-dialog label small {
     color: #a8372e;

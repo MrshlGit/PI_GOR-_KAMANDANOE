@@ -12,6 +12,8 @@ use App\Services\Admin\BookingManagementService;
 use App\Services\Admin\BookingPaymentProofService;
 use App\Services\BookingPaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PemesananController extends Controller
@@ -21,20 +23,71 @@ class PemesananController extends Controller
         BookingPaymentProofService $paymentProofs
     ): View {
         $filter = $request->validated();
-        $bookings = Booking::daftarAdmin($filter)
-            ->orderByDesc('tgl_main')
-            ->orderByDesc('jam_mulai')
-            ->paginate(10)
-            ->withQueryString();
+        $bookingQuery = Booking::daftarAdmin($filter);
+
+        if (
+            Schema::hasColumn('booking', 'created_at')
+            && Schema::hasTable('pembayaran')
+            && Schema::hasTable('detail_item_booking')
+            && Schema::hasColumn('pembayaran', 'created_at')
+        ) {
+            $latestPayment = DB::table('pembayaran as payment')
+                ->join(
+                    'detail_item_booking as booking_detail',
+                    'booking_detail.id_detail',
+                    '=',
+                    'payment.id_detail_item_booking'
+                )
+                ->whereColumn('booking_detail.id_booking', 'booking.id_booking')
+                ->selectRaw('MAX(payment.created_at)');
+            $hasPendingPayment = DB::table('pembayaran as payment')
+                ->join(
+                    'detail_item_booking as booking_detail',
+                    'booking_detail.id_detail',
+                    '=',
+                    'payment.id_detail_item_booking'
+                )
+                ->whereColumn('booking_detail.id_booking', 'booking.id_booking')
+                ->whereRaw('LOWER(payment.status_pembayaran) = ?', ['pending'])
+                ->selectRaw('1')
+                ->limit(1);
+
+            $bookingQuery
+                ->select('booking.*')
+                ->selectSub($latestPayment, 'latest_payment_at')
+                ->selectSub($hasPendingPayment, 'has_pending_payment')
+                ->orderByRaw('COALESCE(latest_payment_at, booking.created_at) DESC')
+                ->orderByDesc('has_pending_payment')
+                ->orderByDesc('booking.id_booking');
+        } elseif (Schema::hasColumn('booking', 'created_at')) {
+            $bookingQuery
+                ->orderByDesc('booking.created_at')
+                ->orderByDesc('booking.id_booking');
+        } else {
+            $bookingQuery
+                ->orderByDesc('tgl_main')
+                ->orderByDesc('jam_mulai')
+                ->orderByDesc('id_booking');
+        }
+
+        $bookings = $bookingQuery->paginate(10)->withQueryString();
 
         $paymentProofs->attachTo($bookings);
+
+        $statistik = Booking::statistikAdmin();
+        $statistik['menunggu'] = Booking::query()
+            ->whereRaw('LOWER(status_booking) IN (?, ?)', ['menunggu', 'menunggu_verifikasi'])
+            ->count();
+
+        $statusList = Booking::STATUS;
+        array_splice($statusList, 1, 0, ['menunggu_verifikasi']);
 
         return view('admin.pemesanan.index', [
             'bookings' => $bookings,
             'lapangans' => Lapangan::orderBy('nama_lapangan')->get(),
             'filter' => $filter,
-            'statistik' => Booking::statistikAdmin(),
-            'statusList' => Booking::STATUS,
+            'statistik' => $statistik,
+            'statusList' => $statusList,
         ]);
     }
 
@@ -56,10 +109,21 @@ class PemesananController extends Controller
         $data = $request->validated();
         $routeParameters = $request->only(['q', 'status', 'tanggal', 'id_lapangan']);
 
-        $verifiedCount = $paymentVerification->verifyPendingPaymentForConfirmation(
-            (string) $booking->getKey(),
-            $data['status_booking']
-        );
+        $requiresPaymentVerification = strtolower((string) $booking->getAttribute('status_booking')) === 'menunggu_verifikasi'
+            && $data['status_booking'] === 'dikonfirmasi';
+
+        $verifiedCount = $requiresPaymentVerification
+            ? $paymentVerification->verifyForBooking((string) $booking->getKey())
+            : $paymentVerification->verifyPendingPaymentForConfirmation(
+                (string) $booking->getKey(),
+                $data['status_booking']
+            );
+
+        if ($requiresPaymentVerification && $verifiedCount === 0) {
+            return redirect()->route('admin.pemesanan.index', $routeParameters)
+                ->with('galat', 'Bukti pembayaran tidak tersedia atau pemesanan sudah diproses.');
+        }
+
         if ($verifiedCount !== null) {
             if ($verifiedCount === 0) {
                 return redirect()->route('admin.pemesanan.index', $routeParameters)

@@ -7,6 +7,7 @@ use App\Models\Admin\Lapangan;
 use App\Models\User\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -40,6 +41,7 @@ class AdminPemesananTest extends TestCase
             $table->unsignedTinyInteger('durasi')->default(1);
             $table->string('status_booking', 20);
             $table->decimal('total_bayar', 10, 2);
+            $table->timestamp('created_at')->nullable();
         });
 
         $this->admin = User::create([
@@ -131,5 +133,158 @@ class AdminPemesananTest extends TestCase
             'id_booking' => 'BOOKING-2',
             'status_booking' => 'dikonfirmasi',
         ]);
+    }
+
+    public function test_admin_can_verify_payment_for_booking_waiting_verification(): void
+    {
+        Schema::create('detail_item_booking', function (Blueprint $table) {
+            $table->string('id_detail', 36)->primary();
+            $table->string('id_booking', 20);
+            $table->decimal('subtotal', 10, 2);
+            $table->string('id_produk')->nullable();
+            $table->unsignedInteger('kuantitas');
+        });
+
+        Schema::create('pembayaran', function (Blueprint $table) {
+            $table->string('id_pembayaran', 36)->primary();
+            $table->date('tgl_bayar');
+            $table->string('id_detail_item_booking', 36);
+            $table->string('metode_bayar');
+            $table->string('status_pembayaran');
+            $table->string('bukti_transfer')->nullable();
+            $table->timestamp('created_at')->nullable();
+        });
+
+        $olderBooking = Booking::create([
+            'id_booking' => 'BOOKING-OLDER',
+            'id_user' => $this->admin->getKey(),
+            'id_lapangan' => '1',
+            'tgl_main' => today()->toDateString(),
+            'jam_mulai' => '09:00:00',
+            'durasi' => 1,
+            'status_booking' => 'dikonfirmasi',
+            'total_bayar' => 50000,
+        ]);
+        $sameTimeBooking = Booking::create([
+            'id_booking' => 'BOOKING-TIED',
+            'id_user' => $this->admin->getKey(),
+            'id_lapangan' => '1',
+            'tgl_main' => today()->toDateString(),
+            'jam_mulai' => '09:00:00',
+            'durasi' => 1,
+            'status_booking' => 'dikonfirmasi',
+            'total_bayar' => 50000,
+        ]);
+        $booking = Booking::create([
+            'id_booking' => 'BOOKING-VERIFY',
+            'id_user' => $this->admin->getKey(),
+            'id_lapangan' => '1',
+            'tgl_main' => today()->toDateString(),
+            'jam_mulai' => '09:00:00',
+            'durasi' => 1,
+            'status_booking' => 'menunggu_verifikasi',
+            'total_bayar' => 50000,
+        ]);
+
+        $proofDirectory = public_path('uploads/bukti_pembayaran');
+        $createdDirectory = false;
+        if (! is_dir($proofDirectory)) {
+            $createdDirectory = mkdir($proofDirectory, 0777, true);
+            $this->assertTrue($createdDirectory);
+        }
+
+        $proofFilename = 'test-'.bin2hex(random_bytes(8)).'.jpg';
+        $proofPath = $proofDirectory.DIRECTORY_SEPARATOR.$proofFilename;
+        $paymentCreatedAt = now()->toDateTimeString();
+
+        try {
+            $this->assertNotFalse(file_put_contents($proofPath, 'payment proof test fixture'));
+
+            DB::table('detail_item_booking')->insert([
+                'id_detail' => 'DETAIL-TIED',
+                'id_booking' => $sameTimeBooking->getKey(),
+                'subtotal' => 50000,
+                'id_produk' => null,
+                'kuantitas' => 1,
+            ]);
+            DB::table('detail_item_booking')->insert([
+                'id_detail' => 'DETAIL-OLDER',
+                'id_booking' => $olderBooking->getKey(),
+                'subtotal' => 50000,
+                'id_produk' => null,
+                'kuantitas' => 1,
+            ]);
+            DB::table('detail_item_booking')->insert([
+                'id_detail' => 'DETAIL-VERIFY',
+                'id_booking' => $booking->getKey(),
+                'subtotal' => 50000,
+                'id_produk' => null,
+                'kuantitas' => 1,
+            ]);
+            DB::table('pembayaran')->insert([
+                'id_pembayaran' => 'PAYMENT-OLDER',
+                'tgl_bayar' => today()->toDateString(),
+                'id_detail_item_booking' => 'DETAIL-OLDER',
+                'metode_bayar' => 'QRIS / Transfer Bank',
+                'status_pembayaran' => 'Terverifikasi',
+                'bukti_transfer' => $proofFilename,
+                'created_at' => now()->subMinutes(5)->toDateTimeString(),
+            ]);
+            DB::table('pembayaran')->insert([
+                'id_pembayaran' => 'PAYMENT-TIED',
+                'tgl_bayar' => today()->toDateString(),
+                'id_detail_item_booking' => 'DETAIL-TIED',
+                'metode_bayar' => 'QRIS / Transfer Bank',
+                'status_pembayaran' => 'Terverifikasi',
+                'bukti_transfer' => $proofFilename,
+                'created_at' => $paymentCreatedAt,
+            ]);
+            DB::table('pembayaran')->insert([
+                'id_pembayaran' => 'PAYMENT-VERIFY',
+                'tgl_bayar' => today()->toDateString(),
+                'id_detail_item_booking' => 'DETAIL-VERIFY',
+                'metode_bayar' => 'QRIS / Transfer Bank',
+                'status_pembayaran' => 'Pending',
+                'bukti_transfer' => $proofFilename,
+                'created_at' => $paymentCreatedAt,
+            ]);
+
+            $this->actingAs($this->admin)
+                ->get(route('admin.pemesanan.index'))
+                ->assertOk()
+                ->assertSeeInOrder(['BOOKING-VERIFY', 'BOOKING-TIED', 'BOOKING-OLDER'])
+                ->assertSee('Menunggu Verifikasi')
+                ->assertSee('Verifikasi pembayaran');
+
+            $this->actingAs($this->admin)
+                ->get(route('admin.pemesanan.index', ['status' => 'menunggu_verifikasi']))
+                ->assertOk()
+                ->assertSee('BOOKING-VERIFY')
+                ->assertDontSee('BOOKING-OLDER');
+
+            $this->actingAs($this->admin)
+                ->patch(route('admin.pemesanan.status', $booking), [
+                    'status_booking' => 'dikonfirmasi',
+                ])
+                ->assertRedirect(route('admin.pemesanan.index'))
+                ->assertSessionHas('sukses', 'Pembayaran berhasil diverifikasi.');
+
+            $this->assertDatabaseHas('pembayaran', [
+                'id_pembayaran' => 'PAYMENT-VERIFY',
+                'status_pembayaran' => 'Terverifikasi',
+            ]);
+            $this->assertDatabaseHas('booking', [
+                'id_booking' => 'BOOKING-VERIFY',
+                'status_booking' => 'dikonfirmasi',
+            ]);
+        } finally {
+            if (is_file($proofPath)) {
+                unlink($proofPath);
+            }
+
+            if ($createdDirectory && array_diff(scandir($proofDirectory), ['.', '..']) === []) {
+                rmdir($proofDirectory);
+            }
+        }
     }
 }

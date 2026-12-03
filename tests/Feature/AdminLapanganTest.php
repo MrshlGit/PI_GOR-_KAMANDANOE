@@ -76,6 +76,8 @@ class AdminLapanganTest extends TestCase
             ->assertSee('Apakah kamu menyetujuinya?')
             ->assertSee('data-status="pending"', false)
             ->assertSee('data-pemesan="Admin"', false)
+            ->assertSee('colspan="2"', false)
+            ->assertSee('data-jam="09:00 - 11:00"', false)
             ->assertSee('data-pesan="Lapangan ini belum dipesan."', false)
             ->assertSee('Lapangan ini belum dipesan.')
             ->assertSee('img/images.jpg');

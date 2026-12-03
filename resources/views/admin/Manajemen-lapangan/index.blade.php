@@ -10,14 +10,17 @@
         <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <div class="judul">
             <h1>Manajemen Lapangan</h1>
+            <p class="muted">Pantau jadwal dan kelola fasilitas lapangan.</p>
         </div>
-        <button type="button" class="btn kuning" data-modal="m-tambah">+ Tambah Lapangan</button>
     </div>
 
     <section class="box schedule-box">
         <div class="box-h">
             <div class="section-heading">
-                <h2>Jadwal Lapangan</h2>
+                <div class="schedule-heading">
+                    <h2>Jadwal Lapangan</h2>
+                    <span class="matrix-badge">Jadwal harian</span>
+                </div>
                 <p>Pilih slot untuk melihat detail atau menindaklanjuti pemesanan.</p>
             </div>
             <form method="GET" action="{{ route('admin.lapangan.index') }}" class="date-filter">
@@ -28,11 +31,11 @@
         </div>
 
         <div class="schedule-meta">
-            <p class="schedule-hint">Jam operasional 07.00–23.00</p>
+            <p class="schedule-hint">Jam operasional: <strong>07.00–23.00 WIB</strong></p>
             <div class="schedule-legend" aria-label="Keterangan status jadwal">
                 <span><i class="legend-dot available"></i>Tersedia</span>
                 <span><i class="legend-dot pending"></i>Menunggu konfirmasi</span>
-                <span><i class="legend-dot booked"></i>Dipesan</span>
+                <span><i class="legend-dot booked"></i>Dipesan / terisi</span>
             </div>
         </div>
 
@@ -42,7 +45,7 @@
                     <tr>
                         <th class="court-heading">Lapangan</th>
                         @foreach ($jam as $hour)
-                            <th>{{ sprintf('%02d', $hour) }}-{{ sprintf('%02d', $hour + 1) }}</th>
+                            <th><span class="hour-pill">{{ sprintf('%02d:00', $hour) }}</span></th>
                         @endforeach
                     </tr>
                 </thead>
@@ -51,41 +54,39 @@
                         <tr>
                             <th class="court-name">
                                 <b>{{ $lapangan->nama_lapangan }}</b>
-                                <small>{{ $lapangan->tipe_lantai }}</small>
+                                <span class="court-floor">{{ $lapangan->tipe_lantai ?: 'Tipe lantai belum diatur' }}</span>
+                                <small class="court-rate">Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }} / jam</small>
                             </th>
-                            @foreach ($jam as $hour)
+                            @foreach ($slotRows[$lapangan->getKey()] ?? [] as $slot)
                                 @php
-                                    $slotBookings = $jadwal[$lapangan->id_lapangan][$hour] ?? [];
-                                    $bookingMenunggu = collect($slotBookings)->first(
-                                        fn ($booking) => strtolower((string) $booking->status_booking) === 'menunggu'
-                                    );
-                                    $booking = $bookingMenunggu ?? ($slotBookings[0] ?? null);
-                                    $statusSlot = $bookingMenunggu ? 'pending' : ($booking ? 'booked' : 'available');
-                                    $namaPemesan = $booking
-                                        ? ($booking->nama_pemesan ?: ($booking->user?->username ?? 'User #'.$booking->id_user))
-                                        : '';
-                                    $pesan = match ($statusSlot) {
-                                        'pending' => 'Sedang dibooking oleh',
-                                        'booked' => 'Lapangan ini sedang dibooking oleh',
-                                        default => 'Lapangan ini belum dipesan.',
-                                    };
-                                    $jamSlot = sprintf('%02d:00 - %02d:00', $hour, $hour + 1);
+                                    $booking = $slot['booking'];
                                 @endphp
-                                <td>
+                                <td @if ($slot['span'] > 1) colspan="{{ $slot['span'] }}" @endif>
                                     <button
                                         type="button"
-                                        class="slot slot-{{ $statusSlot }}"
+                                        class="slot slot-{{ $slot['status'] }} {{ $booking ? 'slot-booking' : '' }}"
                                         data-modal="m-jadwal"
-                                        data-status="{{ $statusSlot }}"
-                                        data-pesan="{{ $pesan }}"
-                                        data-pemesan="{{ $namaPemesan }}"
+                                        data-status="{{ $slot['status'] }}"
+                                        data-pesan="{{ $slot['pesan'] }}"
+                                        data-pemesan="{{ $slot['namaPemesan'] }}"
                                         data-lapangan="{{ $lapangan->nama_lapangan }}"
-                                        data-jam="{{ $jamSlot }}"
-                                        @if ($bookingMenunggu)
-                                            data-action="{{ route('admin.lapangan.booking-status', $bookingMenunggu) }}"
+                                        data-jam="{{ $slot['jamSlot'] }}"
+                                        @if ($slot['status'] === 'pending')
+                                            data-action="{{ route('admin.lapangan.booking-status', $booking) }}"
                                         @endif
-                                        aria-label="{{ $lapangan->nama_lapangan }}, {{ sprintf('%02d:00', $hour) }}: {{ $pesan }} {{ $namaPemesan }}"
-                                    >{{ $statusSlot === 'pending' ? 'Menunggu' : ($statusSlot === 'booked' ? 'Dipesan' : 'Tersedia') }}</button>
+                                        aria-label="{{ $lapangan->nama_lapangan }}, {{ $slot['jamSlot'] }}: {{ $slot['pesan'] }} {{ $slot['namaPemesan'] }}"
+                                    >
+                                        @if ($booking)
+                                            <span class="slot-booking-main">
+                                                <span class="slot-booking-name">{{ $slot['namaPemesan'] }}</span>
+                                                <small>{{ $slot['span'] }} jam</small>
+                                            </span>
+                                            <span class="slot-booking-time">{{ $slot['jamSlot'] }}</span>
+                                        @else
+                                            <span class="slot-available-label">Tersedia</span>
+                                            <span class="slot-available-time">{{ sprintf('%02d:00', $slot['hour']) }}</span>
+                                        @endif
+                                    </button>
                                 </td>
                             @endforeach
                         </tr>
@@ -101,35 +102,86 @@
         <div class="box-h">
             <div class="section-heading">
                 <h2>Status &amp; Konfigurasi Lapangan</h2>
+                <p>Informasi fasilitas dan status pemesanan untuk {{ \Carbon\Carbon::parse($tanggal)->locale('id')->translatedFormat('j F Y') }}.</p>
             </div>
-            @if ($lapangans->isNotEmpty())
-                <p class="court-results">{{ $lapangans->count() }} lapangan</p>
-            @endif
+            <button type="button" class="btn kuning court-add-button" data-modal="m-tambah">+ Tambah Lapangan</button>
         </div>
 
         <div class="court-grid">
             @forelse ($lapangans as $lapangan)
-                @php($aktif = strtolower((string) $lapangan->status_lapangan) !== 'nonaktif')
-                @php($jumlahSlot = count($jadwal[$lapangan->id_lapangan] ?? []))
-                @php($tipeLantai = strtolower(trim((string) $lapangan->tipe_lantai)))
-                @php($gambarLapangan = $tipeLantai === 'kayu' ? 'lapangankayu.jpg' : ($tipeLantai === 'karpet' ? 'lapangankarpet.jpg' : 'images.jpg'))
+                @php
+                    $aktif = strtolower((string) $lapangan->status_lapangan) !== 'nonaktif';
+                    $tipeLantai = strtolower(trim((string) $lapangan->tipe_lantai));
+                    $gambarLapangan = $tipeLantai === 'kayu' ? 'lapangankayu.jpg' : ($tipeLantai === 'karpet' ? 'lapangankarpet.jpg' : 'images.jpg');
+                    $bookingsLapangan = collect($jadwal[$lapangan->getKey()] ?? [])
+                        ->flatten(1)
+                        ->unique('id_booking')
+                        ->sortBy('jam_mulai')
+                        ->values();
+                    $bookingRingkas = $bookingsLapangan->first();
+                    $menunggu = $bookingRingkas && strtolower((string) $bookingRingkas->status_booking) === 'menunggu';
+                    $statusKetersediaan = ! $aktif ? 'inactive' : ($menunggu ? 'pending' : ($bookingRingkas ? 'booked' : 'available'));
+                    $namaBooking = $bookingRingkas
+                        ? ($bookingRingkas->nama_pemesan ?: ($bookingRingkas->user?->username ?? 'Pengguna'))
+                        : '';
+                @endphp
                 <article class="court-card">
-                    <img src="{{ asset('img/'.$gambarLapangan) }}" alt="Lapangan {{ $lapangan->nama_lapangan }} dengan lantai {{ $lapangan->tipe_lantai ?: 'belum ditentukan' }}" loading="lazy">
+                    <div class="court-card-media">
+                        <img src="{{ asset('img/'.$gambarLapangan) }}" alt="Lapangan {{ $lapangan->nama_lapangan }} dengan lantai {{ $lapangan->tipe_lantai ?: 'belum ditentukan' }}" loading="lazy">
+                        <span class="court-status {{ $aktif ? 'is-active' : 'is-inactive' }}">{{ $aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                        <span class="court-surface">{{ $lapangan->tipe_lantai ?: 'Lantai belum diatur' }}</span>
+                        <span class="court-label">Court #{{ $lapangan->getKey() }}</span>
+                    </div>
                     <div class="court-card-body">
                         <div class="court-card-title">
-                            <h3>{{ $lapangan->nama_lapangan }}</h3>
-                            <span class="court-status {{ $aktif ? 'is-active' : 'is-inactive' }}">{{ $aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                            <div>
+                                <h3>{{ $lapangan->nama_lapangan }}</h3>
+                                <p>{{ $lapangan->tipe_lantai ?: 'Tipe lantai belum diatur' }}</p>
+                            </div>
+                            <div class="court-price">
+                                <strong>Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }}</strong>
+                                <small>per jam</small>
+                            </div>
                         </div>
-                        <dl class="court-details">
-                            <div><dt>Tipe lantai</dt><dd>{{ $lapangan->tipe_lantai ?: '-' }}</dd></div>
-                            <div><dt>Kapasitas</dt><dd>{{ $lapangan->kapasitas }} orang</dd></div>
-                            <div><dt>Harga/Jam</dt><dd>Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }}</dd></div>
-                            <div><dt>Slot dipesan</dt><dd>{{ $jumlahSlot }} slot · {{ \Carbon\Carbon::parse($tanggal)->format('d M') }}</dd></div>
-                        </dl>
+                        <div class="court-availability {{ $statusKetersediaan }}">
+                            @if (! $aktif)
+                                <strong>Nonaktif</strong>
+                                <span>Tidak menerima pemesanan</span>
+                            @elseif ($bookingRingkas)
+                                @php
+                                    $waktuMulai = \Carbon\Carbon::parse($bookingRingkas->jam_mulai);
+                                    $waktuSelesai = $waktuMulai->copy()->addHours(max(1, (int) $bookingRingkas->durasi));
+                                @endphp
+                                <strong>{{ $menunggu ? 'Menunggu: '.$namaBooking : 'Dipakai: '.$namaBooking }}</strong>
+                                <span>{{ $waktuMulai->format('H:i') }}–{{ $waktuSelesai->format('H:i') }} WIB</span>
+                            @else
+                                <strong>Kosong</strong>
+                                <span>Siap pakai</span>
+                            @endif
+                        </div>
+                        <ul class="court-facilities" aria-label="Fasilitas lapangan">
+                            <li>
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Maks. {{ $lapangan->kapasitas }} orang</span>
+                            </li>
+                            <li>
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M8 14.5A7 7 0 1 1 16 14.5c-.9.7-1 1.5-1 1.5H9s-.1-.8-1-1.5Z"/></svg>
+                                <span>LED 500 Lux</span>
+                            </li>
+                            <li>
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 4 4"/><path d="M12 2v3M4.93 4.93l2.12 2.12M2 12h3M4.93 19.07l2.12-2.12M12 22v-3M19.07 19.07l-2.12-2.12M22 12h-3M19.07 4.93l-2.12 2.12"/></svg>
+                                <span>AC</span>
+                            </li>
+                            <li>
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 19h18M5 5v14M19 5v14M5 8h14M5 12h14M5 16h14"/></svg>
+                                <span>Net standar BWF</span>
+                            </li>
+                        </ul>
+                        <p class="court-booking-count">{{ $bookingsLapangan->count() }} jadwal pada tanggal ini</p>
                         <div class="court-actions">
                             <button
                                 type="button"
-                                class="btn"
+                                class="btn manage-button"
                                 data-modal="m-ubah"
                                 data-action="{{ route('admin.lapangan.update', $lapangan) }}"
                                 data-id="{{ $lapangan->getKey() }}"
@@ -138,14 +190,15 @@
                                 data-harga="{{ $lapangan->harga_per_jam }}"
                                 data-kapasitas="{{ $lapangan->kapasitas }}"
                                 data-status="{{ $aktif ? 'Aktif' : 'Nonaktif' }}"
-                            >Edit</button>
+                            >Kelola Lapangan</button>
                             <button
                                 type="button"
                                 class="btn bahaya"
                                 data-modal="m-hapus"
                                 data-action="{{ route('admin.lapangan.destroy', $lapangan) }}"
                                 data-nama="{{ $lapangan->nama_lapangan }}"
-                            >Hapus</button>
+                                aria-label="Hapus {{ $lapangan->nama_lapangan }}"
+                            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg><span>Hapus</span></button>
                         </div>
                     </div>
                 </article>

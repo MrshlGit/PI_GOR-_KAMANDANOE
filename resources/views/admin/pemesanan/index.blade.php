@@ -80,11 +80,14 @@
                         @php
                             $status = strtolower((string) $booking->status_booking);
                             $kelas = match ($status) {
-                                'menunggu' => 'wait',
+                                'menunggu', 'menunggu_verifikasi' => 'wait',
                                 'dikonfirmasi', 'lunas', 'selesai' => 'ok',
                                 'batal', 'dibatalkan', 'cancelled' => 'busy',
                                 default => '',
                             };
+                            $labelStatus = $status === 'menunggu_verifikasi'
+                                ? 'Menunggu Verifikasi'
+                                : ucfirst($booking->status_booking);
                             $bukti = $booking->payment_proof;
                             $statusPembayaran = match (strtolower((string) $bukti?->status_pembayaran)) {
                                 'pending' => 'Menunggu verifikasi',
@@ -105,7 +108,7 @@
                             </td>
                             <td class="kanan">Rp {{ number_format((float) $booking->total_bayar, 0, ',', '.') }}</td>
                             <td>
-                                <span class="pill {{ $kelas }}">{{ ucfirst($booking->status_booking) }}</span>
+                                <span class="pill {{ $kelas }}">{{ $labelStatus }}</span>
                                 @if ($bukti)
                                     <small>Pembayaran: {{ $statusPembayaran }}</small>
                                 @endif
@@ -131,12 +134,12 @@
                                 @endif
                             </td>
                             <td class="booking-actions">
-                                @if ($status === 'menunggu')
+                                @if (in_array($status, ['menunggu', 'menunggu_verifikasi'], true))
                                     <form method="POST" action="{{ route('admin.pemesanan.status', $booking) }}">
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status_booking" value="dikonfirmasi">
-                                        <button class="btn confirm-btn" type="submit">{{ strtolower((string) $bukti?->status_pembayaran) === 'pending' ? 'Verifikasi pembayaran' : 'Konfirmasi' }}</button>
+                                        <button class="btn confirm-btn" type="submit">{{ $status === 'menunggu_verifikasi' || strtolower((string) $bukti?->status_pembayaran) === 'pending' ? 'Verifikasi pembayaran' : 'Konfirmasi' }}</button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.pemesanan.status', $booking) }}">
                                         @csrf

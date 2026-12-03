@@ -23,8 +23,75 @@ class LapanganController extends Controller
         $lapangans = Lapangan::orderBy('id_lapangan')->get();
         $jam = range(7, 22);
         $jadwal = Lapangan::jadwalUntukTanggal($tanggal, $jam);
+        $slotRows = [];
 
-        return view('admin.Manajemen-lapangan.index', compact('tanggal', 'jam', 'jadwal', 'lapangans'));
+        foreach ($lapangans as $lapangan) {
+            $slotRows[$lapangan->getKey()] = $this->susunBarisJadwal(
+                $jadwal[$lapangan->getKey()] ?? [],
+                $jam
+            );
+        }
+
+        return view('admin.manajemen-lapangan.index', compact(
+            'tanggal',
+            'jam',
+            'jadwal',
+            'slotRows',
+            'lapangans'
+        ));
+    }
+
+    private function susunBarisJadwal(array $jadwalLapangan, array $jam): array
+    {
+        $cells = [];
+
+        foreach ($jam as $hour) {
+            $bookings = $jadwalLapangan[$hour] ?? [];
+            $pending = null;
+
+            foreach ($bookings as $booking) {
+                if (strtolower((string) $booking->status_booking) === 'menunggu') {
+                    $pending = $booking;
+                    break;
+                }
+            }
+
+            $booking = $pending ?? ($bookings[0] ?? null);
+            $status = $pending ? 'pending' : ($booking ? 'booked' : 'available');
+            $namaPemesan = $booking
+                ? ($booking->nama_pemesan ?: ($booking->user?->username ?? 'User #'.$booking->id_user))
+                : '';
+            $pesan = match ($status) {
+                'pending' => 'Sedang dibooking oleh',
+                'booked' => 'Lapangan ini sedang dibooking oleh',
+                default => 'Lapangan ini belum dipesan.',
+            };
+
+            $cells[] = compact('hour', 'booking', 'status', 'namaPemesan', 'pesan');
+        }
+
+        $rows = [];
+        for ($index = 0, $count = count($cells); $index < $count;) {
+            $cell = $cells[$index];
+            $span = 1;
+
+            while (
+                $cell['booking']
+                && isset($cells[$index + $span])
+                && $cells[$index + $span]['booking']
+                && $cells[$index + $span]['booking']->getKey() === $cell['booking']->getKey()
+                && $cells[$index + $span]['status'] === $cell['status']
+            ) {
+                $span++;
+            }
+
+            $cell['span'] = $span;
+            $cell['jamSlot'] = sprintf('%02d:00 - %02d:00', $cell['hour'], $cell['hour'] + $span);
+            $rows[] = $cell;
+            $index += $span;
+        }
+
+        return $rows;
     }
 
     public function updateBookingStatus(

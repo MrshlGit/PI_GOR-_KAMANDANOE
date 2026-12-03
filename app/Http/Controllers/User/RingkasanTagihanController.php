@@ -4,19 +4,65 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class RingkasanTagihanController extends Controller
 {
-    private array $excludedStatuses = ['lunas', 'selesai', 'batal', 'dibatalkan', 'cancelled', 'paid'];
+    private array $excludedStatuses = [
+        'lunas',
+        'selesai',
+        'batal',
+        'dibatalkan',
+        'cancelled',
+        'paid',
+        'menunggu_verifikasi',
+        'menunggu verifikasi',
+        'pending',
+        'terverifikasi',
+    ];
 
-    private function getActiveBookings($userId)
+    private array $activePaymentStatuses = [
+        'pending',
+        'menunggu_verifikasi',
+        'menunggu verifikasi',
+        'terverifikasi',
+        'lunas',
+        'paid',
+    ];
+
+    private function paidDetailCacheKey($userId): string
+    {
+        return "paid_detail_items_user_{$userId}";
+    }
+
+    private function getPaidDetailItemIds($userId): array
+    {
+        $ids = Cache::get($this->paidDetailCacheKey($userId), []);
+        return is_array($ids) ? array_values(array_unique(array_map('strval', $ids))) : [];
+    }
+
+    private function markDetailItemsAsPaid($userId, array $detailItemIds): void
+    {
+        if (empty($detailItemIds)) {
+            return;
+        }
+
+        $existing = $this->getPaidDetailItemIds($userId);
+        $merged = array_values(array_unique(array_merge($existing, array_map('strval', $detailItemIds))));
+        Cache::forever($this->paidDetailCacheKey($userId), $merged);
+    }
+
+    private function getActiveBookings($userId): Collection
     {
         $excludedStatuses = $this->excludedStatuses;
+        $activePaymentStatuses = $this->activePaymentStatuses;
 
-        $bookings = DB::table('booking as b')
+        return DB::table('booking as b')
             ->leftJoin('lapangan as l', 'b.id_lapangan', '=', 'l.id_lapangan')
             ->select(
                 'b.id_booking',
@@ -36,63 +82,113 @@ class RingkasanTagihanController extends Controller
                 $query->whereNull('b.status_booking')
                     ->orWhereNotIn(DB::raw('LOWER(TRIM(b.status_booking))'), $excludedStatuses);
             })
+            ->whereNotExists(function ($query) use ($activePaymentStatuses) {
+                $query->select(DB::raw(1))
+                    ->from('pembayaran as p')
+                    ->join('detail_item_booking as dib', 'p.id_detail_item_booking', '=', 'dib.id_detail')
+                    ->whereColumn('dib.id_booking', 'b.id_booking')
+                    ->whereIn(DB::raw('LOWER(TRIM(COALESCE(p.status_pembayaran, \'\')))'), $activePaymentStatuses);
+            })
             ->orderBy('b.tgl_main', 'desc')
             ->orderBy('b.jam_mulai', 'desc')
             ->get();
-
-        if ($bookings->isEmpty()) {
-            $pesananIds = DB::table('detail_items')->pluck('id_pesanan')->filter()->unique()->values();
-            if ($pesananIds->isNotEmpty()) {
-                $bookings = DB::table('booking as b')
-                    ->leftJoin('lapangan as l', 'b.id_lapangan', '=', 'l.id_lapangan')
-                    ->select(
-                        'b.id_booking',
-                        'b.id_user',
-                        'b.id_lapangan',
-                        'b.tgl_main',
-                        'b.jam_mulai',
-                        'b.status_booking',
-                        'b.total_bayar',
-                        'b.durasi',
-                        'l.nama_lapangan',
-                        'l.tipe_lantai',
-                        'l.harga_per_jam'
-                    )
-                    ->whereIn('b.id_booking', $pesananIds)
-                    ->where(function ($query) use ($excludedStatuses) {
-                        $query->whereNull('b.status_booking')
-                            ->orWhereNotIn(DB::raw('LOWER(TRIM(b.status_booking))'), $excludedStatuses);
-                    })
-                    ->orderBy('b.tgl_main', 'desc')
-                    ->orderBy('b.jam_mulai', 'desc')
-                    ->get();
-            }
-        }
-
-        return $bookings;
     }
 
-    private function getDetailItemsWithCatalog()
+    private function getDetailItemsForBookings(array $bookingIds, $userId = null): Collection
     {
-        return DB::table('detail_items as d')
+        if (!Schema::hasTable('detail_items')) {
+            return collect();
+        }
+
+        $hasPesanans = Schema::hasTable('pesanans');
+        $hasPesananUserCol = $hasPesanans && Schema::hasColumn('pesanans', 'id_user');
+        $hasPesananStatusCol = $hasPesanans && Schema::hasColumn('pesanans', 'status');
+        $hasDetailStatusCol = Schema::hasColumn('detail_items', 'status');
+        $activePaymentStatuses = $this->activePaymentStatuses;
+        $paidDetailIds = !is_null($userId) ? $this->getPaidDetailItemIds($userId) : [];
+
+        $query = DB::table('detail_items as d')
             ->leftJoin('alats as a', 'd.id_alat', '=', 'a.id_alat')
-            ->leftJoin('makanans as m', 'd.id_makanan', '=', 'm.id_makanan')
-            ->select(
-                'd.id_detail_item',
-                'd.id_pesanan',
-                'd.id_alat',
-                'd.id_makanan',
-                'd.nama_item',
-                'd.jumlah',
-                'd.harga_satuan',
-                'd.subtotal',
-                'a.nama as nama_alat',
-                'a.harga_sewa as harga_alat',
-                'm.nama as nama_makanan',
-                'm.harga_sewa as harga_makanan'
-            )
-            ->orderBy('d.id_detail_item', 'asc')
-            ->get();
+            ->leftJoin('makanans as m', 'd.id_makanan', '=', 'm.id_makanan');
+
+        if ($hasPesanans) {
+            $query->leftJoin('pesanans as p', 'd.id_pesanan', '=', 'p.id_pesanan');
+        }
+
+        $selects = [
+            'd.id_detail_item',
+            'd.id_pesanan',
+            'd.id_alat',
+            'd.id_makanan',
+            'd.nama_item',
+            'd.jumlah',
+            'd.harga_satuan',
+            'd.subtotal',
+            'a.nama as nama_alat',
+            'a.harga_sewa as harga_alat',
+            'm.nama as nama_makanan',
+            'm.harga_sewa as harga_makanan',
+        ];
+
+        if ($hasPesananUserCol) {
+            $selects[] = 'p.id_user as pesanan_id_user';
+        }
+        if ($hasPesananStatusCol) {
+            $selects[] = 'p.status as pesanan_status';
+        }
+
+        $query->select($selects)
+            ->where(function ($q) use ($bookingIds, $userId, $hasPesananUserCol) {
+                $hasCondition = false;
+
+                if (!empty($bookingIds)) {
+                    $q->whereIn('d.id_pesanan', $bookingIds);
+                    $hasCondition = true;
+                }
+
+                if ($hasPesananUserCol && !is_null($userId)) {
+                    if ($hasCondition) {
+                        $q->orWhere('p.id_user', $userId);
+                    } else {
+                        $q->where('p.id_user', $userId);
+                    }
+                    $hasCondition = true;
+                }
+
+                if (!$hasCondition) {
+                    $q->whereRaw('1 = 0');
+                }
+            });
+
+        if (!empty($paidDetailIds)) {
+            $query->whereNotIn(DB::raw('CAST(d.id_detail_item AS CHAR)'), $paidDetailIds);
+        }
+
+        $query->whereNotExists(function ($sub) use ($activePaymentStatuses) {
+            $sub->select(DB::raw(1))
+                ->from('pembayaran as p')
+                ->join('detail_item_booking as dib', 'p.id_detail_item_booking', '=', 'dib.id_detail')
+                ->whereColumn('dib.id_booking', 'd.id_pesanan')
+                ->whereIn(DB::raw('LOWER(TRIM(COALESCE(p.status_pembayaran, \'\')))'), $activePaymentStatuses);
+        });
+
+        if ($hasDetailStatusCol) {
+            $excludedStatuses = $this->excludedStatuses;
+            $query->where(function ($q) use ($excludedStatuses) {
+                $q->whereNull('d.status')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(d.status))'), $excludedStatuses);
+            });
+        }
+
+        if ($hasPesananStatusCol) {
+            $excludedStatuses = $this->excludedStatuses;
+            $query->where(function ($q) use ($excludedStatuses) {
+                $q->whereNull('p.status')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(p.status))'), $excludedStatuses);
+            });
+        }
+
+        return $query->orderBy('d.id_detail_item', 'asc')->get();
     }
 
     private function hitungHargaBooking(object $item): float
@@ -158,8 +254,11 @@ class RingkasanTagihanController extends Controller
 
         $items = [];
         $subtotal = 0.0;
+        $bookingIds = [];
 
         foreach ($bookings as $item) {
+            $bookingIds[] = $item->id_booking;
+
             $namaLapangan  = $item->nama_lapangan ?? 'Lapangan';
             $tipeLantai    = $item->tipe_lantai ?? '-';
             $durasiBooking = max(1, (int) ($item->durasi ?? 1));
@@ -180,7 +279,8 @@ class RingkasanTagihanController extends Controller
             $subtotal += $hargaBooking;
         }
 
-        $detailItems = $this->getDetailItemsWithCatalog();
+        $bookingIds = array_values(array_unique(array_filter($bookingIds)));
+        $detailItems = $this->getDetailItemsForBookings($bookingIds, $user->id);
 
         foreach ($detailItems as $detail) {
             $parsed = $this->formatDetailItem($detail);
@@ -232,7 +332,8 @@ class RingkasanTagihanController extends Controller
         $user = auth()->user();
 
         $bookings = $this->getActiveBookings($user->id);
-        $detailItems = $this->getDetailItemsWithCatalog();
+        $bookingIds = $bookings->pluck('id_booking')->filter()->unique()->values()->all();
+        $detailItems = $this->getDetailItemsForBookings($bookingIds, $user->id);
 
         if ($bookings->isEmpty() && $detailItems->isEmpty()) {
             return redirect()->back()->with('error', 'Tidak ada data pemesanan aktif.');
@@ -240,12 +341,17 @@ class RingkasanTagihanController extends Controller
 
         $subtotalDetailByPesanan = [];
         $totalSemuaDetail = 0.0;
+        $detailItemIdsToMark = [];
 
         foreach ($detailItems as $detail) {
             $parsed = $this->formatDetailItem($detail);
             $idPesanan = (string) ($parsed['id_pesanan'] ?? '');
             $subtotalDetailByPesanan[$idPesanan] = ($subtotalDetailByPesanan[$idPesanan] ?? 0.0) + $parsed['subtotal'];
             $totalSemuaDetail += $parsed['subtotal'];
+
+            if (!is_null($detail->id_detail_item)) {
+                $detailItemIdsToMark[] = (string) $detail->id_detail_item;
+            }
         }
 
         $file = $request->file('bukti_bayar');
@@ -257,7 +363,6 @@ class RingkasanTagihanController extends Controller
         $idPembayaran = DB::transaction(function () use (
             $user,
             $bookings,
-            $detailItems,
             $subtotalDetailByPesanan,
             $totalSemuaDetail,
             $namaFile
@@ -292,21 +397,18 @@ class RingkasanTagihanController extends Controller
                             'status_booking' => 'menunggu_verifikasi',
                             'total_bayar'    => $subtotalItem,
                         ]);
+
+                    if (Schema::hasTable('daftar_tagihan') && Schema::hasColumn('daftar_tagihan', 'status')) {
+                        DB::table('daftar_tagihan')
+                            ->where('id_booking', $booking->id_booking)
+                            ->update(['status' => 'menunggu_verifikasi']);
+                    }
                 }
             } else {
                 $fallbackBookingId = DB::table('booking')
                     ->where('id_user', $user->id)
                     ->orderByDesc('id_booking')
                     ->value('id_booking');
-
-                if (is_null($fallbackBookingId)) {
-                    $pesananIds = $detailItems->pluck('id_pesanan')->filter()->unique()->values();
-                    if ($pesananIds->isNotEmpty()) {
-                        $fallbackBookingId = DB::table('booking')
-                            ->whereIn('id_booking', $pesananIds)
-                            ->value('id_booking');
-                    }
-                }
 
                 if (is_null($fallbackBookingId)) {
                     throw new \RuntimeException('Tidak ada data booking valid untuk mencatat detail_item_booking.');
@@ -334,7 +436,19 @@ class RingkasanTagihanController extends Controller
             return $idBayar;
         });
 
-        return redirect()->route('pembayaran.menunggu', ['id' => $idPembayaran])
-            ->with('success', 'Bukti pembayaran berhasil dikirim! Menunggu verifikasi dari Admin.');
+        $this->markDetailItemsAsPaid($user->id, $detailItemIdsToMark);
+
+        $totalTransaksiAngka = $bookings->isNotEmpty()
+            ? $bookings->sum(function ($b) use ($subtotalDetailByPesanan) {
+                return $this->hitungHargaBooking($b) + ($subtotalDetailByPesanan[(string) $b->id_booking] ?? 0.0);
+            })
+            : $totalSemuaDetail;
+
+        $totalTransaksiFormatted = 'Rp. ' . number_format($totalTransaksiAngka, 0, ',', '.');
+
+        return redirect('/pembayaran')
+            ->with('success', 'Bukti pembayaran berhasil dikirim! Menunggu verifikasi dari Admin.')
+            ->with('menunggu_verifikasi_id', $idPembayaran)
+            ->with('total_transaksi', $totalTransaksiFormatted);
     }
 }

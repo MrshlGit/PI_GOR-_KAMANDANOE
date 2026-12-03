@@ -109,33 +109,24 @@
                 {{-- UPLOAD BUKTI PEMBAYARAN (MUNCUL SAAT CHECKBOX BAYAR AKTIF) --}}
                 <div class="upload-section" id="uploadSection">
 
-                    <h3 class="section-title">Bukti Pembayaran</h3>
-
                     <div class="upload-row" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
 
-                        {{-- ICON QRIS (MEMICU CHECKBOX MODAL) --}}
+                        {{-- GAMBAR QRIS LANGSUNG DI KOTAK LOKASI LOGO QR --}}
                         <label for="qrModalToggle"
                                class="qr-trigger"
-                               style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 110px; padding: 14px; border: 1px solid #f78333; border-radius: 10px; background: #fff; cursor: pointer;">
+                               title="Klik untuk memperbesar QRIS"
+                               style="display: flex; align-items: center; justify-content: center; width: 100%; height: 210px; padding: 12px; border: 1px solid #f78333; border-radius: 10px; background: #fff; cursor: pointer; box-sizing: border-box;">
 
-                            <svg viewBox="0 0 24 24"
-                                 width="32"
-                                 height="32"
-                                 stroke="#f78333"
-                                 stroke-width="2"
-                                 fill="none">
+                            <img src="{{ asset('img/QR.jpeg') }}"
+                                 alt="QRIS GOR Kamandanoe"
+                                 style="width: 100%; height: 100%; object-fit: contain; border-radius: 6px;">
 
-                                <rect x="3" y="3" width="7" height="7"></rect>
-                                <rect x="14" y="3" width="7" height="7"></rect>
-                                <rect x="14" y="14" width="7" height="7"></rect>
-                                <rect x="3" y="14" width="7" height="7"></rect>
-
-                            </svg>
-
-                            <span style="font-size: 13px; font-weight: 600; color: #f78333; margin-top: 6px;">
-                                Klik (QRIS)
-                            </span>
                         </label>
+
+                        {{-- JUDUL BUKTI PEMBAYARAN DI ATAS KOTAK UPLOAD FILE --}}
+                        <div style="width: 100%;">
+                            <h3 class="section-title" style="margin: 0;">Bukti Pembayaran</h3>
+                        </div>
 
                         {{-- BOX UPLOAD FILE --}}
                         <div class="dropzone-box" id="dropzoneBox" style="flex: 1; min-width: 240px;">
@@ -258,22 +249,30 @@
 {{-- MODAL POPUP MENUNGGU VERIFIKASI (TANPA JS) --}}
 @if(session('menunggu_verifikasi_id'))
     <input type="checkbox" id="verifyModalDismiss" class="state-checkbox">
-    <div id="verifyModal" class="verify-modal-overlay">
-        <div class="verify-outer">
-            <label for="verifyModalDismiss" class="verify-close" aria-label="Tutup">&times;</label>
-            <h1>Menunggu Verifikasi</h1>
-            <div class="verify-inner">
-                <div class="verify-label">Total Transaksi</div>
-                <div class="verify-amount">{{ session('total_transaksi') ?? ($summary['total'] ?? 'Rp 0') }}</div>
-                <div class="verify-loader" aria-label="Menunggu verifikasi"></div>
-                <a href="{{ route('pembayaran.riwayat') }}" class="btn-cek-status">cek status</a>
+    <div id="verifyModal" class="verify-card-overlay">
+        <div class="verify-frame-orange">
+            <label for="verifyModalDismiss" class="verify-frame-close" aria-label="Tutup">&times;</label>
+            <h2 class="verify-frame-title">Menunggu Verifikasi</h2>
+
+            <div class="verify-card-cream">
+                <div class="verify-card-label">Total Transaksi</div>
+                <div class="verify-card-amount">{{ session('total_transaksi') ?? ($summary['total'] ?? 'Rp. 0') }}</div>
+
+                <div class="verify-check-icon" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M52 20.5A22 22 0 1 0 54 32"></path>
+                        <polyline points="22 33 30 41 52 19"></polyline>
+                    </svg>
+                </div>
+
+                <p class="verify-card-note">Cek notifikasi</p>
             </div>
         </div>
     </div>
 @endif
 
 
-{{-- CSS KHUSUS PEMBAYARAN (TANPA JS) --}}
+{{-- CSS KHUSUS PEMBAYARAN --}}
 <style>
 
     .state-checkbox {
@@ -380,9 +379,83 @@
         display: flex !important;
     }
 
-    /* Tutup modal verifikasi saat #verifyModalDismiss dicentang */
-    #verifyModalDismiss:checked + #verifyModal {
+    /* Modal Menunggu Verifikasi sesuai desain */
+    .verify-card-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        padding: 16px;
+    }
+
+    #verifyModalDismiss:checked ~ #verifyModal {
         display: none;
+    }
+
+    .verify-frame-orange {
+        position: relative;
+        background: #f48225;
+        border-radius: 26px;
+        padding: 20px 18px 22px;
+        width: 100%;
+        max-width: 310px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    .verify-frame-close {
+        position: absolute;
+        top: 10px;
+        right: 16px;
+        color: #111111;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .verify-frame-title {
+        margin: 4px 0 16px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: 700;
+        color: #111111;
+    }
+
+    .verify-card-cream {
+        background: #fbf8ef;
+        border-radius: 24px;
+        padding: 26px 20px 24px;
+        text-align: center;
+    }
+
+    .verify-card-label {
+        font-size: 12px;
+        color: #374151;
+        margin-bottom: 4px;
+    }
+
+    .verify-card-amount {
+        font-size: 22px;
+        font-weight: 800;
+        color: #111111;
+        margin-bottom: 28px;
+    }
+
+    .verify-check-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .verify-card-note {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 500;
+        color: #374151;
     }
 
     .modal-content {

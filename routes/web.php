@@ -139,10 +139,12 @@ Route::get('/pembayaran', [RingkasanTagihanController::class, 'index'])->name('p
 Route::post('/pembayaran', [RingkasanTagihanController::class, 'store'])->name('pembayaran.store');
 
 Route::middleware('auth')->group(function () {
-    // ... route lainnya ...
-    Route::get('/pembayaran/{id}/menunggu-verifikasi', [MenungguVerifikasiController::class, 'index'])
-        ->name('pembayaran.menunggu');
+    Route::get('/pembayaran/menunggu/{id}', [MenungguVerifikasiController::class, 'index'])
+    ->name('pembayaran.menunggu');
 
-    Route::get('/pembayaran/riwayat', [RiwayatPembayaranController::class, 'index'])
-        ->name('pembayaran.riwayat');
+Route::get('/pembayaran/menunggu/{id}/status', [MenungguVerifikasiController::class, 'status'])
+    ->name('pembayaran.menunggu.status');
+
+Route::get('/layanan-informasi/{id?}', [MenungguVerifikasiController::class, 'layananInformasi'])
+    ->name('layanan.informasi');
 });

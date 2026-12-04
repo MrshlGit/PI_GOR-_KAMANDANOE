@@ -45,7 +45,8 @@
     border: 1px solid var(--c-o);
     border-radius: 10px;
     background: var(--c-o);
-    color: #f98a2e;
+    background-color: #f98a2e;
+    color: #ffffff;
     font: inherit;
     font-weight: 700;
     font-size: 0.8rem;
@@ -54,8 +55,8 @@
     transition: 0.2s;
 }
 .tn-btn:hover {
-    background: var(--c-od);
-    border-color: var(--c-od);
+    background: #cb6f24;
+    border-color: #cb6f24;
 }
 .tn-btn.ghost {
     background: #fff;
@@ -330,12 +331,14 @@
 .tn-dlg.wide {
     width: min(640px, calc(100% - 32px));
 }
+/* input */
 .tn-modal-toggle {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
 }
+/* div */
 .tn-ajukan-modal {
     position: fixed;
     inset: 0;
@@ -349,7 +352,6 @@
 .tn-modal-toggle:checked ~ .tn-ajukan-modal {
     display: flex;
 }
-
 .tn-lapangan-toggle {
     position: absolute;
     width: 1px;
@@ -369,6 +371,46 @@
 .tn-lapangan-toggle:checked ~ .tn-ajukan-lapangan {
     display: flex;
 }
+
+/* tutup turnamen ketika pop up lapangan tampil*/
+body:has(#dlg-ajukan-lapangan:checked) .tn-ajukan-modal {
+    display: none;
+}
+/* harus input form */
+/* .tn-ajukan-panel form:invalid .tn-lapangan-trigger {
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.tn-ajukan-panel form:invalid :invalid {
+    outline: 2px solid rgb(255, 173, 173); */
+
+
+
+/* .tn-akhir-toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.tn-ajukan-akhir {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(25, 22, 20, 0.45);
+}
+.tn-akhir-toggle:checked ~ .tn-ajukan-akhir {
+    display: flex;
+}
+body:has(#dlg-ajukan-akhir:checked) .tn-ajukan-lapangan {
+    display: none;
+} */
+
+
 .tn-lapangan-panel {
     display: grid;
     width: min(440px, 100%);
@@ -396,6 +438,14 @@
 }
 .tn-lapangan-panel .tn-btn.ghost {
     justify-self: end;
+}
+.tn-lapangan-panel .tn-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+.tn-lapangan-panel .tn-btn:disabled:hover {
+    background: #fff;
+    border-color: var(--c-line);
 }
 
 .tn-ajukan-panel {

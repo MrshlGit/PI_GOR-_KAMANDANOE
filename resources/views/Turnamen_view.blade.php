@@ -108,7 +108,9 @@
                       @if ($t->jam_selesai) - {{ substr($t->jam_selesai, 0, 5) }} WIB @endif
                   @endif
               </p>
+
               <p class="tn-event-location">{{ $t->lokasi ?: 'GOR Kamandanoe' }}</p>
+
               <div class="tn-event-price">
                   <span>Biaya pendaftaran</span>
                   <strong>{{ $rupiah($t->biaya_pendaftaran) }}</strong>
@@ -198,7 +200,7 @@
     id="dlg-ajukan-toggle"
     class="tn-modal-toggle"
     aria-label="Buka form pengajuan turnamen"
-    @checked(request()->boolean('buka_form_turnamen') || session('buka_form_turnamen') || session('buka_ajukan'))
+    @checked(request()->boolean('buka_form_turnamen') || request()->boolean('buka_form_lapangan') || session('buka_form_turnamen') || session('buka_ajukan'))
 >
 <div class="tn-ajukan-modal">
     <div class="tn-dlg wide tn-ajukan-panel">
@@ -227,9 +229,13 @@
                 </select>
                 @error('kategori', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
-            <label>Lokasi
+            <!-- <label>Lokasi
                 <input type="text" name="lokasi" maxlength="150" placeholder="GOR Kamandanoe" value="{{ old('lokasi') }}">
                 @error('lokasi', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
+            </label> -->
+            <label>Link Grup WA
+                <input type="text" name="grup" maxlength="150" placeholder="Masukkan link grup" value="{{ old('grup') }}" required>
+                @error('grup', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
         </div>
 
@@ -244,7 +250,7 @@
             </label>
         </div>
 
-        <div class="tn-row">
+        <!-- <div class="tn-row">
             <label>Jam mulai
                 <input type="time" name="jam_mulai" value="{{ old('jam_mulai') }}">
                 @error('jam_mulai', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
@@ -253,7 +259,7 @@
                 <input type="time" name="jam_selesai" value="{{ old('jam_selesai') }}">
                 @error('jam_selesai', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
-        </div>
+        </div> -->
 
         <div class="tn-row">
             <label>Biaya pendaftaran (Rp)
@@ -261,14 +267,14 @@
                 @error('biaya_pendaftaran', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
             <label>Kuota tim
-                <input type="number" name="kuota_tim" min="2" max="128" value="{{ old('kuota_tim', 16) }}" required>
+                <input type="number" name="kuota_tim" min="6" max="32" value="{{ old('kuota_tim', 6) }}" required>
                 @error('kuota_tim', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
         </div>
 
         <div class="tn-row">
             <label>Hadiah
-                <input type="text" name="hadiah" maxlength="150" placeholder="Contoh: Rp 2.000.000 + trofi" value="{{ old('hadiah') }}">
+                <input type="text" name="hadiah" maxlength="150" placeholder="Contoh: Rp 2.000.000 + trofi" value="{{ old('hadiah') }}" required>
                 @error('hadiah', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
             <label>Kontak penyelenggara
@@ -287,34 +293,70 @@
             @error('poster', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
         </label>
 
-        <label for="dlg-ajukan-lapangan" class="tn-btn tn-lapangan-trigger">Booking Lapangan</label>
-
-
-        <!-- POP UP ICE PESAN LAPANGAN -->
-
-        <input
-            type="checkbox"
-            id="dlg-ajukan-lapangan"
-            class="tn-lapangan-toggle"
-            aria-label="Buka form pengajuan turnamen"
-            @checked(session('buka_ajukan'))
-        >
-        <div class="tn-ajukan-lapangan">
-            <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
-                <h2 id="tn-lapangan-title">Pesan Lapangan</h2>
-                <p>Silakan pesan lapangan terlebih dahulu sebelum mengajukan turnamen.</p>
-                <a href="{{ route('booking.create2') }}" class="tn-btn ghost">Pesan Lapangan</a>
-                <label for="dlg-ajukan-lapangan" class="tn-btn ghost">Tutup</label>
-            </section>
-        </div>
-
         <div class="tn-dact">
             <label for="dlg-ajukan-toggle" class="tn-btn ghost">Batal</label>
-            <button type="submit" class="tn-btn" @disabled(! $sudahBookingAktif)>Ajukan</button>
+            @if ($bookingFlowStarted)
+                <button type="submit" class="tn-btn">Ajukan</button>
+            @else
+                <label for="dlg-ajukan-lapangan" class="tn-btn tn-lapangan-trigger">Lanjutkan</label>
+            @endif
         </div>
+        
         </form>
     </div>
 </div>
+
+
+<!-- ======================================= -->
+<!-- POP UP PESAN LAPANGAN -->
+<!-- ======================================= -->
+<input
+    type="checkbox"
+    id="dlg-ajukan-lapangan"
+    class="tn-lapangan-toggle"
+    aria-label="Buka form pengajuan turnamen"
+    @checked(request()->boolean('buka_form_lapangan') || session('buka_form_lapangan') || session('buka_ajukan'))
+>
+<div class="tn-ajukan-lapangan">
+    <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
+        <h2 id="tn-lapangan-title">Pesan Lapangan</h2>
+        <p>Silakan pesan lapangan terlebih dahulu sebelum mengajukan turnamen.</p>
+        <form method="POST" action="{{ route('turnamen.booking-start') }}">
+            @csrf
+            <button type="submit" class="tn-btn ghost">Pesan Lapangan</button>
+        </form>
+        @if ($bookingFlowStarted)
+            <label for="dlg-ajukan-lapangan" class="tn-btn ghost">Lanjutkan</label>
+        @else
+            <button type="button" class="tn-btn ghost" disabled>Lanjutkan</button>
+        @endif
+    </section>
+
+    
+
+</div>
+
+
+<!-- ======================================= -->
+<!-- POP UP TAHAP TERAKHIR -->
+<!-- ======================================= -->
+<!-- <input
+    type="checkbox"
+    id="dlg-ajukan-akhir"
+    class="tn-akhir-toggle"
+    aria-label="Buka form pengajuan turnamen"
+    @checked(session('buka_ajukan'))
+>
+<div class="tn-ajukan-akhir">
+    <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
+        <div class="tn-dact">
+            <h2>Pengajuan Turnament</h2>
+            <p>sjfdjsgdhgfsjdgfjhdgfjsdf</p>
+            <label for="dlg-ajukan-toggle" class="tn-btn ghost">Batal</label>
+            <button type="submit" class="tn-btn" @disabled(! $sudahBookingAktif)>Ajukan</button>
+        </div>
+    </section>
+</div> -->
 
 <script>
     var tglPelaksanaan = document.getElementById('tn-tgl-pelaksanaan');

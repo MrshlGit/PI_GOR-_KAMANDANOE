@@ -104,6 +104,12 @@
                 </div>
             @endif
 
+            @if (session('turnamen_booking_started') && (! $hasilBooking || $hasilBooking['type'] !== 'success'))
+                <a href="{{ route('turnamen.index', ['buka_form_lapangan' => 1, 'booking_flow' => 1]) }}" class="booking-result-modal__close">
+                    Kembali ke data turnamen
+                </a>
+            @endif
+
             <form method="POST" action="{{ route('booking.store2') }}" id="booking-form">
                 @csrf
                 <div class="form">
@@ -182,7 +188,7 @@
                         <p>{{ $hasilBooking['message'] }}</p>
                         
                         @if ($hasilBooking['type'] === 'success')
-                            <a href="{{ route('turnamen.index', ['buka_form_turnamen' => 1]) }}" class="booking-result-modal__close">
+                            <a href="{{ route('turnamen.index', ['buka_form_lapangan' => 1, 'booking_flow' => 1]) }}" class="booking-result-modal__close">
                                 Lanjutkan isi data turnament
                             </a>
                         @else 

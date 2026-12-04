@@ -26,6 +26,8 @@ class TurnamenController extends Controller
     {
         $user = $request->user();
         $sudahBookingAktif = $this->userHasActiveCourtBooking($user->getAuthIdentifier());
+        $bookingFlowStarted = $request->boolean('booking_flow');
+        $request->session()->forget('turnamen_booking_started');
         $tab = in_array($request->query('tab'), ['semua', 'ikut', 'saya'], true) ? $request->query('tab') : 'semua';
         $q = trim((string) $request->query('q', ''));
         $kategori = $request->query('kategori');
@@ -71,7 +73,15 @@ class TurnamenController extends Controller
             ],
             'perluPersetujuan' => self::PERLU_PERSETUJUAN,
             'sudahBookingAktif' => $sudahBookingAktif,
+            'bookingFlowStarted' => $bookingFlowStarted,
         ]);
+    }
+
+    public function mulaiBookingLapangan(Request $request)
+    {
+        $request->session()->put('turnamen_booking_started', true);
+
+        return redirect()->route('booking.create2');
     }
 
     /** User mengajukan / menambahkan turnamen baru. */

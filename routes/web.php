@@ -80,6 +80,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/transaksi', [DaftarTagihanController::class, 'index'])
         ->name('tagihan.index');
     Route::get('/turnamen', [TurnamenController::class, 'index'])->name('turnamen.index');
+    Route::post('/turnamen/booking-lapangan', [TurnamenController::class, 'mulaiBookingLapangan'])
+        ->name('turnamen.booking-start');
     Route::post('/turnamen', [TurnamenController::class, 'store'])->name('turnamen.store');
     Route::post('/turnamen/{id}/daftar', [TurnamenController::class, 'daftar'])->name('turnamen.daftar');
     Route::delete('/turnamen/{id}/daftar', [TurnamenController::class, 'batalDaftar'])->name('turnamen.batal');

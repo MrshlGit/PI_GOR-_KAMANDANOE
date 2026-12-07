@@ -22,6 +22,7 @@
             <p class="admin-tn-alert error">{{ session('galat') }}</p>
         @endif
 
+        {{-- Tab kategori dan pencarian daftar event. --}}
         <nav class="admin-tn-tabs" aria-label="Filter daftar event">
             @foreach (['akan_datang' => 'Akan Datang', 'berakhir' => 'Berakhir', 'arsip' => 'Arsip'] as $key => $label)
                 <a href="{{ route('admin.turnamen.index', ['tab' => $key, 'q' => $search]) }}" @class(['on' => $tab === $key])>
@@ -123,6 +124,7 @@
         {{ $turnamen->links() }}
     </section>
 
+    {{-- Form modal untuk membuat dan memublikasikan event. --}}
     <dialog id="admin-tn-create" class="admin-tn-dialog">
         <form method="POST" action="{{ route('admin.turnamen.store') }}" enctype="multipart/form-data">
             @csrf
@@ -216,33 +218,14 @@
         </form>
     </dialog>
 
-    <script>
-        document.querySelectorAll('[data-open]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                document.getElementById(button.dataset.open).showModal();
-            });
-        });
-        document.querySelectorAll('[data-close]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                button.closest('dialog').close();
-            });
-        });
-        document.querySelectorAll('dialog').forEach(function (dialog) {
-            dialog.addEventListener('click', function (event) {
-                if (event.target === dialog) dialog.close();
-            });
-        });
-        var eventDate = document.getElementById('admin-tn-date');
-        var eventDeadline = document.getElementById('admin-tn-deadline');
-        if (eventDate && eventDeadline) {
-            function syncEventDeadline() {
-                eventDeadline.max = eventDate.value || '';
-            }
-            eventDate.addEventListener('change', syncEventDeadline);
-            syncEventDeadline();
-        }
-        @if ($errors->getBag('buatEvent')->any())
-            document.getElementById('admin-tn-create').showModal();
-        @endif
-    </script>
 @endsection
+
+@push('scripts')
+    {{-- Kontrol dialog event dan batas tanggal pendaftaran. --}}
+    <script src="{{ asset('js/admin-turnamen.js') }}" data-admin-page-script defer></script>
+    @if ($errors->getBag('buatEvent')->any())
+        <script data-admin-page-script>
+            document.getElementById('admin-tn-create')?.showModal();
+        </script>
+    @endif
+@endpush

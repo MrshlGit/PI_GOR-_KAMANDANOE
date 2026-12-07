@@ -7,6 +7,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g, character => ({
   "'": '&#039;'
 }[character]));
 
+// Grafik batang: pendapatan per lapangan pada periode yang dipilih.
 const chartElement = document.querySelector('#finance-chart');
 if (chartElement) {
   const chart = JSON.parse(chartElement.dataset.chart);
@@ -71,6 +72,7 @@ if (chartElement) {
   }
 }
 
+// Donut: komposisi pendapatan berdasarkan kategori penjualan.
 const donutElement = document.querySelector('#finance-donut');
 if (donutElement) {
   const categories = JSON.parse(donutElement.dataset.chart);

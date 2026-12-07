@@ -13,6 +13,7 @@
         </div>
     </div>
 
+    {{-- Form booking loket dan ringkasan statistik pemesanan. --}}
     <div class="booking-overview">
         <section class="box offline-box">
             <div class="box-h">
@@ -76,6 +77,7 @@
         </section>
     </div>
 
+    {{-- Pencarian, filter, bukti bayar, dan aksi status booking. --}}
     <section class="box booking-list">
         <div class="box-h">
             <h2>Semua Pemesanan</h2>
@@ -217,25 +219,6 @@
 @endsection
 
 @push('scripts')
-    <script>
-        (() => {
-            const form = document.getElementById('offline-booking-form');
-            if (!form) return;
-
-            const court = form.elements.id_lapangan;
-            const duration = form.elements.durasi;
-            const estimate = form.querySelector('[data-offline-estimate]');
-            const formatCurrency = new Intl.NumberFormat('id-ID');
-
-            const updateEstimate = () => {
-                const price = Number(court.selectedOptions[0]?.dataset.price || 0);
-                const hours = Number(duration.value || 0);
-                estimate.textContent = `Rp ${formatCurrency.format(price * hours)}`;
-            };
-
-            court.addEventListener('change', updateEstimate);
-            duration.addEventListener('input', updateEstimate);
-            updateEstimate();
-        })();
-    </script>
+    {{-- Hitung estimasi biaya booking loket dari tarif dan durasi. --}}
+    <script src="{{ asset('js/admin-pemesanan.js') }}" data-admin-page-script defer></script>
 @endpush

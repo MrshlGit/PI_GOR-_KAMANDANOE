@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\LapanganController;
 use App\Http\Controllers\Admin\LaporanKeuanganController;
+use App\Http\Controllers\Admin\KatalogPemesananController;
 use App\Http\Controllers\Admin\PemesananController;
 use App\Http\Controllers\Admin\SaranKritikController;
 use App\Http\Controllers\Admin\TurnamenController as AdminTurnamenController;
@@ -49,6 +50,21 @@ Route::middleware(['auth', 'admin'])
         Route::post('/pemesanan', [PemesananController::class, 'store'])->name('pemesanan.store');
         Route::patch('/pemesanan/{booking}/status', [PemesananController::class, 'updateStatus'])
             ->name('pemesanan.status');
+        Route::get('/pemesanan/katalog/{kategori}', [KatalogPemesananController::class, 'index'])
+            ->whereIn('kategori', ['makanan', 'alat'])
+            ->name('pemesanan.katalog.index');
+        Route::post('/pemesanan/katalog/{kategori}', [KatalogPemesananController::class, 'store'])
+            ->whereIn('kategori', ['makanan', 'alat'])
+            ->name('pemesanan.katalog.store');
+        Route::patch('/pemesanan/katalog/{kategori}/{id}', [KatalogPemesananController::class, 'update'])
+            ->whereIn('kategori', ['makanan', 'alat'])
+            ->name('pemesanan.katalog.update');
+        Route::patch('/pemesanan/katalog/{kategori}/{id}/stok', [KatalogPemesananController::class, 'updateStock'])
+            ->whereIn('kategori', ['makanan', 'alat'])
+            ->name('pemesanan.katalog.stock');
+        Route::delete('/pemesanan/katalog/{kategori}/{id}', [KatalogPemesananController::class, 'destroy'])
+            ->whereIn('kategori', ['makanan', 'alat'])
+            ->name('pemesanan.katalog.destroy');
         Route::get('/saran-kritik', [SaranKritikController::class, 'index'])
             ->name('saran-kritik.index');
         Route::get('/turnamen', [AdminTurnamenController::class, 'index'])->name('turnamen.index');

@@ -93,12 +93,10 @@
   };
 
   const runPageScripts = async (parsedPage, section) => {
-    const scripts = [...parsedPage.querySelectorAll('script')].filter(script => {
+    const scripts = [...parsedPage.querySelectorAll('script[data-admin-page-script]')].filter(script => {
       if (script.src) {
         const url = new URL(script.src, window.location.href);
-        return url.origin === window.location.origin
-          && !url.pathname.endsWith('/js/admin.js')
-          && !url.pathname.endsWith('/js/admin-scroll.js');
+        return url.origin === window.location.origin;
       }
       return script.textContent.trim() !== '';
     });
@@ -108,6 +106,7 @@
       if (original.type) script.type = original.type;
       if (original.src) {
         script.src = new URL(original.src, window.location.href).href;
+        script.dataset.adminScrollSection = section.id;
         try {
           await new Promise((resolve, reject) => {
             script.addEventListener('load', resolve, { once: true });

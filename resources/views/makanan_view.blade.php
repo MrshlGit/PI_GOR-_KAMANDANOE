@@ -5,6 +5,23 @@
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/alat.css') }}">
     <style>
+        .makanan-card--with-image {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(96px, 34%);
+            grid-template-areas:
+                "details photo"
+                "actions actions";
+            align-items: start;
+        }
+        .makanan-card--with-image .alat-card__details { grid-area: details; }
+        .makanan-card--with-image .alat-card__actions { grid-area: actions; }
+        .makanan-card__photo {
+            grid-area: photo;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 9px;
+            object-fit: cover;
+        }
         .alat-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(23, 32, 51, .58); }
         .alat-modal__panel { width: min(100%, 460px); padding: 25px; border-radius: 16px; background: #fff; box-shadow: 0 18px 55px rgba(0, 0, 0, .22); }
         .alat-modal__panel h2 { margin: 0 0 10px; color: #172033; font-size: 1.25rem; }
@@ -17,6 +34,9 @@
         .alat-modal__button--secondary { border: 1px solid #dfe4ea; background: #fff; color: #354052; }
         .alat-modal--error .alat-modal__panel { border-top: 5px solid #d64545; }
         .alat-modal--success .alat-modal__panel { border-top: 5px solid #29945c; }
+        @media (max-width: 640px) {
+            .makanan-card--with-image { grid-template-columns: minmax(0, 1fr) minmax(88px, 38%); }
+        }
     </style>
 @endpush
 
@@ -31,7 +51,7 @@
         <div class="alat-page__layout">
             <div class="alat-list">
                 @forelse ($makanans as $makanan)
-                    <article class="alat-card">
+                    <article class="alat-card {{ $makanan->gambar ? 'makanan-card--with-image' : '' }}">
                         <div class="alat-card__details">
                             <h2>{{ $makanan->nama }}</h2>
                             <p>Stok: {{ $makanan->stok }} {{ $makanan->satuan }}</p>
@@ -41,6 +61,15 @@
                                 <span>/ {{ $makanan->satuan }}</span>
                             </p>
                         </div>
+                        {{-- //Fabian - buat untuk pemesanan konsumsi --}}
+                        @if ($makanan->gambar)
+                            <img
+                                class="makanan-card__photo"
+                                src="{{ asset($makanan->gambar) }}"
+                                alt="Gambar {{ $makanan->nama }}"
+                                loading="lazy"
+                            >
+                        @endif
                         <form class="alat-card__actions" method="GET" action="{{ route('makanan.create') }}">
                             <input type="hidden" name="id_makanan" value="{{ $makanan->id_makanan }}">
                             <label class="alat-card__quantity">

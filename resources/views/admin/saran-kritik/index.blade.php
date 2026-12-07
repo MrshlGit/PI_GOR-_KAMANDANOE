@@ -15,5 +15,6 @@
             <span aria-hidden="true">&larr;</span> Kembali ke Dashboard
         </a>
     </div>
+    {{-- Daftar masukan pengguna ditampilkan oleh partial bersama dashboard. --}}
     @include('admin.saran-kritik._panel')
 @endsection

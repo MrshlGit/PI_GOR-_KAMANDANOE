@@ -2,6 +2,7 @@
 @section('title', 'Dashboard')
 
 @push('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin-saran-kritik.css') }}">
 @endpush
 
@@ -25,6 +26,7 @@
         <div class="judul"><h1>Dashboard</h1></div>
     </div>
 
+    {{-- Ringkasan angka, grafik booking, kalender, daftar booking, dan status lapangan. --}}
     <div class="dashboard-grid">
         <section class="stats dashboard-stats">
             @foreach ($kartu as [$label, $nilai, $ikon, $hitung])
@@ -136,3 +138,8 @@
         'idPanel' => 'dashboard-feedback-panel-title',
     ])
 @endsection
+
+@push('scripts')
+    {{-- Grafik booking, animasi angka, dan kalender hanya digunakan dashboard. --}}
+    <script src="{{ asset('js/admin-dashboard.js') }}" data-admin-page-script defer></script>
+@endpush

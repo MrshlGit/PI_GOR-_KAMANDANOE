@@ -13,6 +13,7 @@
         </div>
     </div>
 
+    {{-- Jadwal per jam dan konfirmasi booking yang menunggu. --}}
     <section class="box schedule-box">
         <div class="box-h">
             <div class="section-heading">
@@ -95,6 +96,7 @@
         </div>
     </section>
 
+    {{-- Kartu lapangan, status, dan pengaturan lapangan. --}}
     <section class="box courts-box">
         <div class="box-h">
             <div class="section-heading">

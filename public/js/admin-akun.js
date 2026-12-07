@@ -1,4 +1,5 @@
 (() => {
+  // Akun: filter pencarian, role, aktivitas, kolom tabel, dan urutan data.
   const panel = document.querySelector('.account-table-panel');
   const table = panel?.querySelector('[data-account-table]');
   const body = table?.querySelector('tbody');

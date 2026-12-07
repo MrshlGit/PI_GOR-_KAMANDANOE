@@ -13,6 +13,7 @@
         </div>
     </div>
 
+    {{-- Filter periode dan grafik pendapatan per lapangan. --}}
     <section class="box finance-chart" aria-labelledby="finance-chart-title">
         <div class="box-h">
             <div>
@@ -32,6 +33,7 @@
     </section>
 
     <div class="finance-insights">
+        {{-- Ringkasan pelanggan dan komposisi kategori penjualan. --}}
         <section class="box finance-top-customers" aria-labelledby="top-customers-title">
             <div class="box-h">
                 <div>
@@ -77,5 +79,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/admin-laporan-keuangan.js') }}" defer></script>
+    <script src="{{ asset('js/admin-laporan-keuangan.js') }}" data-admin-page-script defer></script>
 @endpush

@@ -17,6 +17,7 @@
         </label>
     </div>
 
+    {{-- Daftar akun beserta pencarian, filter, sort, dan pengaturan kolom. --}}
     <section class="box account-table-panel">
         <div class="box-h">
             <h2>Daftar Pengguna Terdaftar</h2>
@@ -245,5 +246,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/admin-akun.js') }}" defer></script>
+    <script src="{{ asset('js/admin-akun.js') }}" data-admin-page-script defer></script>
 @endpush

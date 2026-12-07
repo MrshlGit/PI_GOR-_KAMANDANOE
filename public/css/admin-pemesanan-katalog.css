@@ -1,0 +1,213 @@
+.catalog-create,
+.catalog-list {
+    margin-bottom: 18px;
+}
+.catalog-create .box-h p,
+.catalog-list-heading p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+}
+.catalog-create code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--o-l);
+    color: var(--o-d);
+}
+.catalog-form {
+    display: grid;
+    gap: 12px;
+}
+.catalog-form label,
+.catalog-stock-form label,
+.catalog-search {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+.catalog-form label > span,
+.catalog-stock-form label > span,
+.catalog-search label {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.catalog-form input:not([type="checkbox"]),
+.catalog-form textarea,
+.catalog-stock-form input,
+.catalog-stock-form select,
+.catalog-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+}
+.catalog-form textarea {
+    resize: vertical;
+}
+.catalog-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.catalog-form .catalog-active {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+}
+.catalog-active input {
+    accent-color: var(--o);
+}
+.catalog-file small {
+    color: var(--muted);
+    font-size: 0.76rem;
+}
+.catalog-errors {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--bad);
+    border-radius: 12px;
+    background: var(--bad-bg);
+    color: var(--bad);
+}
+.catalog-errors ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+.catalog-list-heading {
+    align-items: center;
+}
+.catalog-search {
+    grid-template-columns: minmax(130px, 1fr) auto;
+    align-items: end;
+}
+.catalog-search label {
+    grid-column: 1 / -1;
+}
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 14px;
+}
+.catalog-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--surface);
+}
+.catalog-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.catalog-image {
+    width: 76px;
+    height: 76px;
+    flex: none;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--o-l);
+}
+.catalog-image-empty {
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    color: var(--muted);
+    font-size: 0.7rem;
+    text-align: center;
+}
+.catalog-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.catalog-card-title h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+.catalog-state {
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--bad-bg);
+    color: var(--bad);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+.catalog-state.is-active {
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+.catalog-edit-form {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+.catalog-stock {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+}
+.catalog-stock > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+.catalog-stock strong {
+    color: var(--ink);
+    font-size: 0.9rem;
+}
+.catalog-stock-form {
+    display: grid;
+    grid-template-columns: 1fr 0.7fr;
+    gap: 8px;
+}
+.catalog-stock-form button {
+    grid-column: 1 / -1;
+}
+.catalog-delete-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+.catalog-delete-form small {
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+.catalog-empty {
+    grid-column: 1 / -1;
+    padding: 32px 16px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    text-align: center;
+}
+.catalog-pagination {
+    margin-top: 16px;
+}
+@media (max-width: 560px) {
+    .catalog-list-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .catalog-search {
+        width: 100%;
+    }
+    .catalog-form-row {
+        grid-template-columns: 1fr;
+    }
+}

@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Dashboard') · Admin GOR Kamandanoe</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{-- Gaya bersama untuk navigasi, layout, tabel, tombol, dan modal admin. --}}
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @stack('styles')
+    {{-- Interaksi bersama yang dipakai semua menu admin. --}}
     <script src="{{ asset('js/admin.js') }}" defer></script>
     <script src="{{ asset('js/admin-scroll.js') }}" defer></script>
 </head>
@@ -50,12 +52,29 @@
         <nav class="menu">
             @foreach ($menu as [$nama, $ikon, $rute, $pola, $section, $aktif])
                 @if ($aktif)
-                <a href="{{ route($rute) }}"
-                   data-admin-section="{{ $section }}"
-                   data-admin-route="{{ route($rute) }}"
-                   @class(['on' => $pola && request()->routeIs($pola)])>
-                    <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
-                </a>
+                    @if ($section === 'pemesanan')
+                        <div class="admin-menu-group">
+                            <a href="{{ route($rute) }}"
+                               data-admin-section="{{ $section }}"
+                               data-admin-route="{{ route($rute) }}"
+                               @class(['on' => $pola && request()->routeIs($pola)])>
+                                <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
+                            </a>
+                            <div class="admin-menu-sub" aria-label="Pengelolaan katalog pemesanan">
+                                <a href="{{ route('admin.pemesanan.katalog.index', 'alat') }}"
+                                   @class(['on' => request()->route('kategori') === 'alat'])>Pemesanan Alat</a>
+                                <a href="{{ route('admin.pemesanan.katalog.index', 'makanan') }}"
+                                   @class(['on' => request()->route('kategori') === 'makanan'])>Pemesanan Makanan</a>
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ route($rute) }}"
+                           data-admin-section="{{ $section }}"
+                           data-admin-route="{{ route($rute) }}"
+                           @class(['on' => $pola && request()->routeIs($pola)])>
+                            <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
+                        </a>
+                    @endif
                 @else
                     <span class="menu-disabled" aria-disabled="true">
                         <svg class="ic"><use href="#i-{{ $ikon }}"/></svg>

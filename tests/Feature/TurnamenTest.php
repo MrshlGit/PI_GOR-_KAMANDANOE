@@ -82,6 +82,27 @@ class TurnamenTest extends TestCase
             ->assertSee('Kejuaraan Pemain');
     }
 
+    public function test_booking_start_preserves_tournament_form_data_in_session(): void
+    {
+        $user = User::create([
+            'username' => 'Pemain',
+            'password' => 'password',
+            'role' => 'user',
+        ]);
+        $data = $this->dataTurnamen() + [
+            'grup' => 'https://chat.whatsapp.com/example',
+        ];
+
+        $this->actingAs($user)
+            ->post(route('turnamen.booking-start'), $data)
+            ->assertRedirect(route('booking.create2', ['turnamen_flow' => 1]))
+            ->assertSessionHas('turnamen_form_data', function (array $draft) use ($data): bool {
+                return $draft['nama_turnamen'] === $data['nama_turnamen']
+                    && $draft['tgl_pelaksanaan'] === $data['tgl_pelaksanaan']
+                    && $draft['grup'] === $data['grup'];
+            });
+    }
+
     public function test_admin_can_approve_pending_tournament_and_publish_it(): void
     {
         $user = User::create([

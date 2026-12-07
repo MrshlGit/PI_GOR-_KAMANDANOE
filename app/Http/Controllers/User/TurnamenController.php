@@ -74,8 +74,24 @@ class TurnamenController extends Controller
         ]);
     }
 
-    public function mulaiBookingLapangan()
+    public function mulaiBookingLapangan(Request $request)
     {
+        $request->session()->put('turnamen_form_data', $request->only([
+            'nama_turnamen',
+            'kategori',
+            'lokasi',
+            'grup',
+            'tgl_pelaksanaan',
+            'jam_mulai',
+            'jam_selesai',
+            'batas_pendaftaran',
+            'biaya_pendaftaran',
+            'kuota_tim',
+            'hadiah',
+            'kontak',
+            'deskripsi',
+        ]));
+
         return redirect()->route('booking.create2', ['turnamen_flow' => 1]);
     }
 
@@ -130,6 +146,7 @@ class TurnamenController extends Controller
             $request->user(),
             self::PERLU_PERSETUJUAN ? Turnamen::STATUS_PENDING : Turnamen::STATUS_APPROVED
         );
+        $request->session()->forget('turnamen_form_data');
 
         return redirect()->route('turnamen.index', ['tab' => 'saya'])->with(
             'tn_ok',

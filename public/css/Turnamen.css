@@ -377,14 +377,14 @@
     display: none;
 } */
 /* harus input form */
-/* .tn-ajukan-panel form:invalid .tn-lapangan-trigger {
+.tn-ajukan-panel form:invalid .tn-lapangan-trigger {
     pointer-events: none;
     opacity: 0.5;
     cursor: not-allowed;
 }
 .tn-ajukan-panel form:invalid :invalid {
     outline: 2px solid rgb(255, 173, 173);
-} */
+}
 
 
 .tn-akhir-toggle {

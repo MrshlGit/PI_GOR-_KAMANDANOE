@@ -215,7 +215,7 @@
         @endunless
 
         <label>Nama turnamen
-            <input type="text" name="nama_turnamen" maxlength="100" value="{{ old('nama_turnamen') }}" required>
+            <input type="text" name="nama_turnamen" maxlength="100" value="{{ old('nama_turnamen', session('turnamen_form_data.nama_turnamen')) }}" required>
             @error('nama_turnamen', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
         </label>
 
@@ -224,67 +224,67 @@
                 <select name="kategori" required>
                     <option value="">Pilih kategori</option>
                     @foreach ($kategoriList as $k)
-                        <option value="{{ $k }}" @selected(old('kategori') === $k)>{{ $k }}</option>
+                        <option value="{{ $k }}" @selected(old('kategori', session('turnamen_form_data.kategori')) === $k)>{{ $k }}</option>
                     @endforeach
                 </select>
                 @error('kategori', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
             <!-- <label>Lokasi
-                <input type="text" name="lokasi" maxlength="150" placeholder="GOR Kamandanoe" value="{{ old('lokasi') }}">
+                <input type="text" name="lokasi" maxlength="150" placeholder="GOR Kamandanoe" value="{{ old('lokasi', session('turnamen_form_data.lokasi')) }}">
                 @error('lokasi', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label> -->
             <label>Link Grup WA
-                <input type="text" name="grup" maxlength="150" placeholder="Masukkan link grup" value="{{ old('grup') }}" required>
+                <input type="text" name="grup" maxlength="150" placeholder="Masukkan link grup" value="{{ old('grup', session('turnamen_form_data.grup')) }}" required>
                 @error('grup', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
         </div>
 
         <div class="tn-row">
             <label>Tanggal pelaksanaan
-                <input id="tn-tgl-pelaksanaan" type="date" name="tgl_pelaksanaan" min="{{ today()->toDateString() }}" value="{{ old('tgl_pelaksanaan') }}" required>
+                <input id="tn-tgl-pelaksanaan" type="date" name="tgl_pelaksanaan" min="{{ today()->toDateString() }}" value="{{ old('tgl_pelaksanaan', session('turnamen_form_data.tgl_pelaksanaan')) }}" required>
                 @error('tgl_pelaksanaan', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
             <label>Batas pendaftaran
-                <input id="tn-batas-pendaftaran" type="date" name="batas_pendaftaran" min="{{ today()->toDateString() }}" value="{{ old('batas_pendaftaran') }}">
+                <input id="tn-batas-pendaftaran" type="date" name="batas_pendaftaran" min="{{ today()->toDateString() }}" value="{{ old('batas_pendaftaran', session('turnamen_form_data.batas_pendaftaran')) }}">
                 @error('batas_pendaftaran', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
         </div>
 
         <!-- <div class="tn-row">
             <label>Jam mulai
-                <input type="time" name="jam_mulai" value="{{ old('jam_mulai') }}">
+                <input type="time" name="jam_mulai" value="{{ old('jam_mulai', session('turnamen_form_data.jam_mulai')) }}">
                 @error('jam_mulai', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
             <label>Jam selesai
-                <input type="time" name="jam_selesai" value="{{ old('jam_selesai') }}">
+                <input type="time" name="jam_selesai" value="{{ old('jam_selesai', session('turnamen_form_data.jam_selesai')) }}">
                 @error('jam_selesai', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
         </div> -->
 
         <div class="tn-row">
             <label>Biaya pendaftaran (Rp)
-                <input type="number" name="biaya_pendaftaran" min="0" step="1000" value="{{ old('biaya_pendaftaran', 0) }}" required>
+                <input type="number" name="biaya_pendaftaran" min="0" step="1000" value="{{ old('biaya_pendaftaran', session('turnamen_form_data.biaya_pendaftaran', 0)) }}" required>
                 @error('biaya_pendaftaran', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
             <label>Kuota tim
-                <input type="number" name="kuota_tim" min="6" max="32" value="{{ old('kuota_tim', 6) }}" required>
+                <input type="number" name="kuota_tim" min="6" max="32" value="{{ old('kuota_tim', session('turnamen_form_data.kuota_tim', 6)) }}" required>
                 @error('kuota_tim', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
         </div>
 
         <div class="tn-row">
             <label>Hadiah
-                <input type="text" name="hadiah" maxlength="150" placeholder="Contoh: Rp 2.000.000 + trofi" value="{{ old('hadiah') }}" required>
+                <input type="text" name="hadiah" maxlength="150" placeholder="Contoh: Rp 2.000.000 + trofi" value="{{ old('hadiah', session('turnamen_form_data.hadiah')) }}" required>
                 @error('hadiah', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
             <label>Kontak penyelenggara
-                <input type="text" name="kontak" maxlength="20" placeholder="08xxxxxxxxxx" value="{{ old('kontak') }}" required>
+                <input type="text" name="kontak" maxlength="20" placeholder="08xxxxxxxxxx" value="{{ old('kontak', session('turnamen_form_data.kontak')) }}" required>
                 @error('kontak', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
             </label>
         </div>
 
         <label>Deskripsi
-            <textarea name="deskripsi" rows="4" maxlength="1000" placeholder="Aturan main, syarat peserta, jadwal singkat...">{{ old('deskripsi') }}</textarea>
+            <textarea name="deskripsi" rows="4" maxlength="1000" placeholder="Aturan main, syarat peserta, jadwal singkat...">{{ old('deskripsi', session('turnamen_form_data.deskripsi')) }}</textarea>
             @error('deskripsi', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
         </label>
 
@@ -293,16 +293,13 @@
             @error('poster', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
         </label>
 
-        <button form="booking-start-form" type="submit" class="tn-btn ghost">Pesan Lapangan</button>
-
+        
+        <label for="dlg-ajukan-lapangan" class="tn-btn tn-lapangan-trigger">Pesan Lapangan</label>
 
         <label for="dlg-ajukan-toggle" class="tn-btn tn-lapangan-trigger">Batal</label>
-        <label for="dlg-ajukan-data" class="tn-btn tn-lapangan-trigger">Lanjutkan</label>
+        <!-- <label for="dlg-ajukan-data" class="tn-btn tn-lapangan-trigger">Lanjutkan</label> -->
 
         
-
-            
-
         </div>
         <!-- ======================================= -->
         <!-- POP UP TAHAP VALIDASI DATA -->
@@ -319,19 +316,14 @@
                 <div class="tn-dact">
                     <h2>Validasi Data</h2>
                     <p>Pastikan semua data yang diinput sudah benar!!</p>
-                    <label for="dlg-ajukan-data" class="tn-btn ghost">Kembali</label>
+                    <!-- <label for="dlg-ajukan-data" class="tn-btn ghost">Kembali</label> -->
                 
                     <button type="submit" form="form-ajukan-turnamen" class="tn-btn" @disabled(! $sudahBookingAktif)>Ajukan</button>
                 </div>
             </section>
         </div>
 
-        
-
-        <!-- ======================================= -->
-        <!-- POP UP PESAN LAPANGAN -->
-        <!-- ======================================= -->
-        <input
+         <input
             type="checkbox"
             id="dlg-ajukan-lapangan"
             class="tn-lapangan-toggle"
@@ -341,14 +333,21 @@
         <div class="tn-ajukan-lapangan">
             <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
                 <h2 id="tn-lapangan-title">Pesan Lapangan</h2>
+                <p>Mohon cek kembali data turnamen sebelum memesan lapangan</p>
                 <p>Silakan pesan lapangan terlebih dahulu sebelum mengajukan turnamen.</p>
-                <form method="POST" action="{{ route('turnamen.booking-start') }}">
-                    @csrf
-                    <button for="dlg-ajukan-data" type="submit" class="tn-btn ghost">Pesan Lapangan</button>
-                </form>
+                <button type="submit" form="form-ajukan-turnamen" formaction="{{ route('turnamen.booking-start') }}" formmethod="POST" formnovalidate class="tn-btn ghost">
+                    Pesan Lapangan
+                </button>
                 <label for="dlg-ajukan-lapangan" class="tn-btn ghost">Kembali</label>
             </section>
+        </div>
 
+        
+
+        <!-- ======================================= -->
+        <!-- POP UP PESAN LAPANGAN -->
+        <!-- ======================================= -->
+       
         <!-- ======================================= -->
         <!-- POP UP TAHAP TERAKHIR -->
         <!-- ======================================= -->
@@ -372,9 +371,6 @@
         
         </form>
 
-        <form id="booking-start-form" method="POST" action="{{ route('turnamen.booking-start') }}">
-            @csrf
-        </form>
     </div>
 </div>
 

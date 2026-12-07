@@ -362,6 +362,13 @@ class BookingController extends Controller
         $request->session()->put('booking_notifications', $bookingNotifications);
         $request->session()->flash('booking_notification_open', true);
 
+        if ($request->boolean('turnamen_flow')) {
+            return redirect()->route('turnamen.index', [
+                'buka_form_turnamen' => 1,
+                'buka_form_akhir' => 1,
+            ]);
+        }
+
         return redirect()->route('booking.create2', ['tanggal' => $data['tanggal']])
             ->with('success', 'Booking berhasil disimpan.')
             ->with('booking_result', [

@@ -104,14 +104,17 @@
                 </div>
             @endif
 
-            @if (session('turnamen_booking_started') && (! $hasilBooking || $hasilBooking['type'] !== 'success'))
-                <a href="{{ route('turnamen.index', ['buka_form_lapangan' => 1, 'booking_flow' => 1]) }}" class="booking-result-modal__close">
+            <!-- @if (request()->boolean('turnamen_flow') && (! $hasilBooking || $hasilBooking['type'] !== 'success'))
+                <a href="{{ route('turnamen.index', ['buka_form_lapangan' => 1]) }}" class="booking-result-modal__close">
                     Kembali ke data turnamen
                 </a>
-            @endif
+            @endif -->
 
             <form method="POST" action="{{ route('booking.store2') }}" id="booking-form">
                 @csrf
+                @if (request()->boolean('turnamen_flow'))
+                    <input type="hidden" name="turnamen_flow" value="1">
+                @endif
                 <div class="form">
                     <div class="kiri">
                         <fieldset class="court-picker">
@@ -165,6 +168,7 @@
                 </div>
             </form>
 
+            <!-- POP UP KONFIRMASI -->
             <div class="booking-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="booking-confirm-title">
                 <div class="booking-confirm-modal__panel">
                     <h2 id="booking-confirm-title">Konfirmasi Booking</h2>
@@ -188,7 +192,7 @@
                         <p>{{ $hasilBooking['message'] }}</p>
                         
                         @if ($hasilBooking['type'] === 'success')
-                            <a href="{{ route('turnamen.index', ['buka_form_lapangan' => 1, 'booking_flow' => 1]) }}" class="booking-result-modal__close">
+                            <a href="{{ route('turnamen.index', ['buka_form_turnamen' => 1, 'buka_form_akhir' => 1]) }}" class="booking-result-modal__close">
                                 Lanjutkan isi data turnament
                             </a>
                         @else 

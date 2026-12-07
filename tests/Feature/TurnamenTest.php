@@ -233,9 +233,9 @@ class TurnamenTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('turnamen.store'), $this->dataTurnamen())
-            ->assertRedirect(route('turnamen.index'))
+            ->assertRedirect(route('turnamen.index', ['buka_form_turnamen' => 1]))
             ->assertSessionHas('tn_err')
-            ->assertSessionHas('buka_form_turnamen', true);
+            ->assertSessionMissing('buka_form_turnamen');
 
         $this->assertDatabaseCount('turnamen', 0);
     }

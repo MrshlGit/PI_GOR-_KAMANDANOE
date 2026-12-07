@@ -162,7 +162,7 @@
 
         {{-- pop-up daftar tim (hanya untuk turnamen yang bisa didaftar) --}}
         @if (! $milikku && ! $terdaftar && $fase === 'buka')
-            @php $buka = session('buka_daftar') === $t->id_turnamen; @endphp
+            @php $buka = (string) request()->query('buka_daftar') === (string) $t->id_turnamen; @endphp
             <dialog id="dlg-daftar-{{ $t->id_turnamen }}" class="tn-dlg">
                 <form method="POST" action="{{ route('turnamen.daftar', $t->id_turnamen) }}">
                     @csrf
@@ -200,11 +200,11 @@
     id="dlg-ajukan-toggle"
     class="tn-modal-toggle"
     aria-label="Buka form pengajuan turnamen"
-    @checked(request()->boolean('buka_form_turnamen') || request()->boolean('buka_form_lapangan') || session('buka_form_turnamen') || session('buka_ajukan'))
+    @checked(request()->boolean('buka_form_turnamen') || request()->boolean('buka_form_lapangan'))
 >
 <div class="tn-ajukan-modal">
     <div class="tn-dlg wide tn-ajukan-panel">
-        <form method="POST" action="{{ route('turnamen.store') }}" enctype="multipart/form-data">
+        <form id="form-ajukan-turnamen" method="POST" action="{{ route('turnamen.store') }}" enctype="multipart/form-data">
         @csrf
         <h3>Ajukan Turnamen</h3>
         <p class="tn-sub">
@@ -293,70 +293,96 @@
             @error('poster', 'ajukan') <small class="tn-fe">{{ $message }}</small> @enderror
         </label>
 
-        <div class="tn-dact">
-            <label for="dlg-ajukan-toggle" class="tn-btn ghost">Batal</label>
-            @if ($bookingFlowStarted)
-                <button type="submit" class="tn-btn">Ajukan</button>
-            @else
-                <label for="dlg-ajukan-lapangan" class="tn-btn tn-lapangan-trigger">Lanjutkan</label>
-            @endif
-        </div>
+        <button form="booking-start-form" type="submit" class="tn-btn ghost">Pesan Lapangan</button>
+
+
+        <label for="dlg-ajukan-toggle" class="tn-btn tn-lapangan-trigger">Batal</label>
+        <label for="dlg-ajukan-data" class="tn-btn tn-lapangan-trigger">Lanjutkan</label>
+
         
+
+            
+
+        </div>
+        <!-- ======================================= -->
+        <!-- POP UP TAHAP VALIDASI DATA -->
+        <!-- ======================================= -->
+        <input
+            type="checkbox"
+            id="dlg-ajukan-data"
+            class="tn-data-toggle"
+            aria-label="Buka form pengajuan turnamen"
+            @checked(request()->boolean('buka_form_akhir'))
+        >
+        <div class="tn-ajukan-data">
+            <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
+                <div class="tn-dact">
+                    <h2>Validasi Data</h2>
+                    <p>Pastikan semua data yang diinput sudah benar!!</p>
+                    <label for="dlg-ajukan-data" class="tn-btn ghost">Kembali</label>
+                
+                    <button type="submit" form="form-ajukan-turnamen" class="tn-btn" @disabled(! $sudahBookingAktif)>Ajukan</button>
+                </div>
+            </section>
+        </div>
+
+        
+
+        <!-- ======================================= -->
+        <!-- POP UP PESAN LAPANGAN -->
+        <!-- ======================================= -->
+        <input
+            type="checkbox"
+            id="dlg-ajukan-lapangan"
+            class="tn-lapangan-toggle"
+            aria-label="Buka form pengajuan turnamen"
+            @checked(request()->boolean('buka_form_lapangan'))
+        >
+        <div class="tn-ajukan-lapangan">
+            <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
+                <h2 id="tn-lapangan-title">Pesan Lapangan</h2>
+                <p>Silakan pesan lapangan terlebih dahulu sebelum mengajukan turnamen.</p>
+                <form method="POST" action="{{ route('turnamen.booking-start') }}">
+                    @csrf
+                    <button for="dlg-ajukan-data" type="submit" class="tn-btn ghost">Pesan Lapangan</button>
+                </form>
+                <label for="dlg-ajukan-lapangan" class="tn-btn ghost">Kembali</label>
+            </section>
+
+        <!-- ======================================= -->
+        <!-- POP UP TAHAP TERAKHIR -->
+        <!-- ======================================= -->
+        <!-- <input
+            type="checkbox"
+            id="dlg-ajukan-akhir"
+            class="tn-akhir-toggle"
+            aria-label="Buka form pengajuan turnamen"
+            @checked(request()->boolean('buka_form_akhir'))
+        >
+        <div class="tn-ajukan-akhir">
+            <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
+                <div class="tn-dact">
+                    <h2>Pengajuan Turnament</h2>
+                    <p>Pastikan semua data yang diinput sudah benar!!</p>
+                    <label for="dlg-ajukan-akhir" class="tn-btn ghost">Kembali</label>
+                    <button type="submit" form="form-ajukan-turnamen" class="tn-btn" @disabled(! $sudahBookingAktif)>Ajukan</button>
+                </div>
+            </section>
+        </div>  -->
+        
+        </form>
+
+        <form id="booking-start-form" method="POST" action="{{ route('turnamen.booking-start') }}">
+            @csrf
         </form>
     </div>
 </div>
 
 
-<!-- ======================================= -->
-<!-- POP UP PESAN LAPANGAN -->
-<!-- ======================================= -->
-<input
-    type="checkbox"
-    id="dlg-ajukan-lapangan"
-    class="tn-lapangan-toggle"
-    aria-label="Buka form pengajuan turnamen"
-    @checked(request()->boolean('buka_form_lapangan') || session('buka_form_lapangan') || session('buka_ajukan'))
->
-<div class="tn-ajukan-lapangan">
-    <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
-        <h2 id="tn-lapangan-title">Pesan Lapangan</h2>
-        <p>Silakan pesan lapangan terlebih dahulu sebelum mengajukan turnamen.</p>
-        <form method="POST" action="{{ route('turnamen.booking-start') }}">
-            @csrf
-            <button type="submit" class="tn-btn ghost">Pesan Lapangan</button>
-        </form>
-        @if ($bookingFlowStarted)
-            <label for="dlg-ajukan-lapangan" class="tn-btn ghost">Lanjutkan</label>
-        @else
-            <button type="button" class="tn-btn ghost" disabled>Lanjutkan</button>
-        @endif
-    </section>
-
-    
-
-</div>
 
 
-<!-- ======================================= -->
-<!-- POP UP TAHAP TERAKHIR -->
-<!-- ======================================= -->
-<!-- <input
-    type="checkbox"
-    id="dlg-ajukan-akhir"
-    class="tn-akhir-toggle"
-    aria-label="Buka form pengajuan turnamen"
-    @checked(session('buka_ajukan'))
->
-<div class="tn-ajukan-akhir">
-    <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
-        <div class="tn-dact">
-            <h2>Pengajuan Turnament</h2>
-            <p>sjfdjsgdhgfsjdgfjhdgfjsdf</p>
-            <label for="dlg-ajukan-toggle" class="tn-btn ghost">Batal</label>
-            <button type="submit" class="tn-btn" @disabled(! $sudahBookingAktif)>Ajukan</button>
-        </div>
-    </section>
-</div> -->
+
+
 
 <script>
     var tglPelaksanaan = document.getElementById('tn-tgl-pelaksanaan');
@@ -390,11 +416,19 @@
     document.querySelectorAll('dialog').forEach(function (d) {
         d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     });
-    @if (session('buka_daftar'))
+    @if (request()->filled('buka_daftar'))
         (function () {
-            var d = document.getElementById('dlg-daftar-' + @json(session('buka_daftar')));
+            var d = document.getElementById('dlg-daftar-' + @json((string) request()->query('buka_daftar')));
             if (d) d.showModal();
         })();
     @endif
+
+    (function () {
+        var url = new URL(window.location.href);
+        ['buka_form_turnamen', 'buka_form_lapangan', 'buka_form_akhir', 'buka_daftar']
+            .forEach(function (parameter) { url.searchParams.delete(parameter); });
+
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    })();
 </script>
 @endsection

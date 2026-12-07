@@ -26,8 +26,6 @@ class TurnamenController extends Controller
     {
         $user = $request->user();
         $sudahBookingAktif = $this->userHasActiveCourtBooking($user->getAuthIdentifier());
-        $bookingFlowStarted = $request->boolean('booking_flow');
-        $request->session()->forget('turnamen_booking_started');
         $tab = in_array($request->query('tab'), ['semua', 'ikut', 'saya'], true) ? $request->query('tab') : 'semua';
         $q = trim((string) $request->query('q', ''));
         $kategori = $request->query('kategori');
@@ -73,24 +71,20 @@ class TurnamenController extends Controller
             ],
             'perluPersetujuan' => self::PERLU_PERSETUJUAN,
             'sudahBookingAktif' => $sudahBookingAktif,
-            'bookingFlowStarted' => $bookingFlowStarted,
         ]);
     }
 
-    public function mulaiBookingLapangan(Request $request)
+    public function mulaiBookingLapangan()
     {
-        $request->session()->put('turnamen_booking_started', true);
-
-        return redirect()->route('booking.create2');
+        return redirect()->route('booking.create2', ['turnamen_flow' => 1]);
     }
 
     /** User mengajukan / menambahkan turnamen baru. */
     public function store(Request $request, TurnamenCreator $turnamenCreator)
     {
         if (! $this->userHasActiveCourtBooking($request->user()->getAuthIdentifier())) {
-            return redirect()->route('turnamen.index')
-                ->with('tn_err', 'Silakan booking lapangan terlebih dahulu sebelum mengajukan turnamen.')
-                ->with('buka_form_turnamen', true);
+            return redirect()->route('turnamen.index', ['buka_form_turnamen' => 1])
+                ->with('tn_err', 'Silakan booking lapangan terlebih dahulu sebelum mengajukan turnamen.');
         }
 
         $validator = Validator::make($request->all(), [
@@ -126,7 +120,9 @@ class TurnamenController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return back()->withErrors($validator, 'ajukan')->withInput()->with('buka_ajukan', true);
+            return redirect()->route('turnamen.index', ['buka_form_turnamen' => 1])
+                ->withErrors($validator, 'ajukan')
+                ->withInput();
         }
 
         $turnamenCreator->create(
@@ -156,7 +152,9 @@ class TurnamenController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return back()->withErrors($validator, 'daftar')->withInput()->with('buka_daftar', $id);
+            return redirect()->route('turnamen.index', ['buka_daftar' => $id])
+                ->withErrors($validator, 'daftar')
+                ->withInput();
         }
 
         $user = $request->user();

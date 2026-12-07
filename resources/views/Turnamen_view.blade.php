@@ -294,7 +294,7 @@
         </label>
 
         
-        <label for="dlg-ajukan-lapangan" class="tn-btn tn-lapangan-trigger">Pesan Lapangan</label>
+        <label for="dlg-ajukan-lapangan" class="tn-btn tn-lapangan-trigger2">Pesan Lapangan</label>
 
         <label for="dlg-ajukan-toggle" class="tn-btn tn-lapangan-trigger">Batal</label>
         <!-- <label for="dlg-ajukan-data" class="tn-btn tn-lapangan-trigger">Lanjutkan</label> -->
@@ -315,7 +315,7 @@
             <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
                 <div class="tn-dact">
                     <h2>Validasi Data</h2>
-                    <p>Pastikan semua data yang diinput sudah benar!!</p>
+                    <p>Silahkan ajukan turnamen</p>
                     <!-- <label for="dlg-ajukan-data" class="tn-btn ghost">Kembali</label> -->
                 
                     <button type="submit" form="form-ajukan-turnamen" class="tn-btn" @disabled(! $sudahBookingAktif)>Ajukan</button>

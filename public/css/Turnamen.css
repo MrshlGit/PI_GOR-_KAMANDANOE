@@ -377,7 +377,7 @@
     display: none;
 } */
 /* harus input form */
-.tn-ajukan-panel form:invalid .tn-lapangan-trigger {
+.tn-ajukan-panel form:invalid .tn-lapangan-trigger2 {
     pointer-events: none;
     opacity: 0.5;
     cursor: not-allowed;

@@ -341,7 +341,7 @@ class BookingController extends Controller
         });
 
         if ($namaLapangan === false) {
-            return redirect()->route('booking.create', ['tanggal' => $data['tanggal']])
+            return redirect()->route('booking.create2', ['tanggal' => $data['tanggal']])
                 ->withInput()
                 ->with('booking_result', [
                     'type' => 'full',

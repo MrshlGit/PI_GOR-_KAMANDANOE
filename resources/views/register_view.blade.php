@@ -74,7 +74,7 @@
                     </div>
                 </div>
 
-                <label class="check"><input type="checkbox" name="setuju" required> Setuju dengan ketentuan pengguna</label>
+                <label class="check"><input type="checkbox" name="setuju" required> <span>Setuju dengan <a href="{{ route('ketentuan') }}" target="_blank" rel="noopener" style="color:#e97a1d;font-weight:600">ketentuan pengguna</a></span></label>
 
                 <button type="submit" class="button">Daftar →</button>
             </form>

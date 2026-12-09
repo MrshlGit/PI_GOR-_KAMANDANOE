@@ -375,3 +375,62 @@
         letter-spacing: 0.25em;
     }
 }
+
+/* ---- booking terakhir ---- */
+.li-last-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.li-last-head h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.li-last-head a,
+.li-empty a {
+    color: var(--c-od);
+    font-weight: 700;
+    text-decoration: none;
+}
+.li-last-head a {
+    font-size: 0.8rem;
+}
+.li-empty {
+    padding: 26px 14px;
+    text-align: center;
+    border: 1px dashed var(--c-line);
+    border-radius: 14px;
+    color: var(--c-mut);
+    font-size: 0.86rem;
+}
+.li-booking td {
+    font-size: 0.8rem;
+}
+.li-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #efeae4;
+    color: #6d645b;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+.li-chip.wait {
+    background: #f6ecc9;
+    color: #7a5c10;
+}
+.li-chip.info {
+    background: #dfeaf8;
+    color: #2b5a99;
+}
+.li-chip.ok {
+    background: #e4f1e6;
+    color: #2f6b3d;
+}
+.li-chip.bad {
+    background: #f7e4e1;
+    color: #a8372e;
+}

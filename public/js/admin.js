@@ -57,10 +57,7 @@ document.addEventListener('click', e => {
 
   const pemicu = e.target.closest('[data-modal]');
   if (pemicu) {
-    const section = pemicu.closest('.admin-scroll-section');
-    const modal = section
-      ? $$('.modal', section).find(element => element.id === pemicu.dataset.modal)
-      : $('#' + pemicu.dataset.modal);
+    const modal = $('#' + pemicu.dataset.modal);
     if (!modal) return;
     if (pemicu.dataset.status) modal.dataset.status = pemicu.dataset.status;
     const form = $('form', modal);

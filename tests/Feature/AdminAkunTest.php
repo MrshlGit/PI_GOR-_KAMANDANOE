@@ -28,6 +28,7 @@ class AdminAkunTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.akun.index'))
             ->assertOk()
+            ->assertViewIs('admin.manajemen-akun.index')
             ->assertSeeInOrder([
                 '<th>USERNAME</th>',
                 '<th>ROLE</th>',

@@ -5,24 +5,25 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\Admin\ManajemenAkun;
 use App\Models\User\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-class AkunController extends Controller
+class ManajemenAkunController extends Controller
 {
     public function index(): View
     {
-        return view('admin.akun.index', [
-            'users' => User::query()->orderBy('id')->get(),
+        return view('admin.manajemen-akun.index', [
+            'users' => ManajemenAkun::query()->orderBy('id')->get(),
         ]);
     }
 
     public function store(StoreUserRequest $request): RedirectResponse
     {
-        User::create($request->validated());
+        ManajemenAkun::create($request->validated());
 
         return redirect()->route('admin.akun.index')
             ->with('sukses', 'Akun berhasil ditambahkan.');

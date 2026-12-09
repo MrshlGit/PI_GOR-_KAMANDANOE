@@ -9,6 +9,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AdminKatalogPemesananTest extends TestCase
@@ -34,7 +36,7 @@ class AdminKatalogPemesananTest extends TestCase
             ->get(route('admin.pemesanan.katalog.index', 'makanan'))
             ->assertOk()
             ->assertSee('Pemesanan Makanan')
-            ->assertSee(route('admin.pemesanan.katalog.index', 'alat'))
+            ->assertSee(route('admin.pemesanan.dashboard'))
             ->assertSee('makanans');
 
         $this->post(route('admin.pemesanan.katalog.store', 'makanan'), [
@@ -94,7 +96,92 @@ class AdminKatalogPemesananTest extends TestCase
             'aktif' => 1,
         ])->assertRedirect(route('admin.pemesanan.katalog.index', 'alat'));
         $this->assertDatabaseHas('alats', ['nama' => 'Raket', 'stok' => 4]);
-        $this->assertInstanceOf(Alat::class, Alat::where('nama', 'Raket')->firstOrFail());
+        $alat = Alat::where('nama', 'Raket')->firstOrFail();
+        $this->assertInstanceOf(Alat::class, $alat);
+
+        $this->patch(route('admin.pemesanan.katalog.stock', ['alat', $alat->getKey()]), [
+            'aksi' => 'kurangi',
+            'jumlah' => 1,
+        ])->assertRedirect(route('admin.pemesanan.katalog.index', 'alat'));
+        $this->assertDatabaseHas('alats', ['id_alat' => $alat->getKey(), 'stok' => 3]);
+
+        $this->patch(route('admin.pemesanan.katalog.update', ['alat', $alat->getKey()]), [
+            'nama' => 'Raket Badminton',
+            'harga_sewa' => 12000,
+            'stok' => 3,
+            'satuan' => 'sesi',
+            'aktif' => 1,
+        ])->assertRedirect(route('admin.pemesanan.katalog.index', 'alat'));
+        $this->assertDatabaseHas('alats', ['id_alat' => $alat->getKey(), 'nama' => 'Raket Badminton']);
+
+        $this->delete(route('admin.pemesanan.katalog.destroy', ['alat', $alat->getKey()]))
+            ->assertRedirect(route('admin.pemesanan.katalog.index', 'alat'));
+        $this->assertDatabaseMissing('alats', ['id_alat' => $alat->getKey()]);
+    }
+
+    public function test_catalog_pages_show_orders_for_only_their_own_category(): void
+    {
+        $customer = User::create([
+            'username' => 'Pelanggan',
+            'password' => 'password',
+            'role' => 'user',
+        ]);
+        $alat = Alat::create([
+            'nama' => 'Raket User',
+            'harga_sewa' => 12000,
+            'stok' => 4,
+            'satuan' => 'sesi',
+            'aktif' => true,
+        ]);
+        $makanan = Makanan::create([
+            'nama' => 'Minuman User',
+            'harga_sewa' => 5000,
+            'stok' => 8,
+            'satuan' => 'botol',
+            'aktif' => true,
+        ]);
+
+        $alatOrderId = $this->createItemOrder($customer, $alat->getKey(), null, 'Raket User');
+        DB::table('detail_items')->insert([
+            'id_pesanan' => $alatOrderId,
+            'id_alat' => null,
+            'id_makanan' => $makanan->getKey(),
+            'nama_item' => 'Minuman User',
+            'jumlah' => 1,
+            'harga_satuan' => 5000,
+            'subtotal' => 5000,
+        ]);
+        Schema::create('pembayaran', function (Blueprint $table): void {
+            $table->string('id_pembayaran')->primary();
+            $table->string('status_pembayaran')->nullable();
+            $table->string('bukti_transfer')->nullable();
+        });
+        DB::table('pembayaran')->insert([
+            'id_pembayaran' => 'payment-1',
+            'status_pembayaran' => 'Pending',
+            'bukti_transfer' => 'receipt.jpg',
+        ]);
+        DB::table('detail_items')
+            ->where('id_pesanan', $alatOrderId)
+            ->whereNotNull('id_alat')
+            ->update(['id_pembayaran' => 'payment-1']);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.katalog.index', 'alat'))
+            ->assertOk()
+            ->assertViewIs('admin.alat.index')
+            ->assertSee('Daftar Pesanan Alat')
+            ->assertSee('Raket User')
+            ->assertSee('Lihat bukti')
+            ->assertDontSee('Minuman User');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.katalog.index', 'makanan'))
+            ->assertOk()
+            ->assertViewIs('admin.konsumsi.index')
+            ->assertSee('Daftar Pesanan Makanan')
+            ->assertSee('Minuman User')
+            ->assertDontSee('Raket User');
     }
 
     public function test_admin_can_upload_an_item_image(): void
@@ -198,6 +285,9 @@ class AdminKatalogPemesananTest extends TestCase
             'satuan' => 'sesi',
             'aktif' => true,
         ]);
+        $this->get(route('alat.create'))
+            ->assertOk()
+            ->assertSee('Raket Pesanan');
         $this->post(route('alat.add'), [
             'id_alat' => $alat->getKey(),
             'jumlah' => 1,
@@ -209,5 +299,31 @@ class AdminKatalogPemesananTest extends TestCase
             'id_alat' => $alat->getKey(),
             'stok' => 3,
         ]);
+    }
+
+    private function createItemOrder(User $customer, ?int $alatId, ?int $makananId, string $itemName): int
+    {
+        $total = $alatId ? 12000 : 5000;
+        $orderId = DB::table('pesanans')->insertGetId([
+            'id_user' => $customer->getKey(),
+            'status' => 'menunggu',
+            'status_pembayaran' => 'pending',
+            'subtotal' => $total,
+            'total' => $total,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], 'id_pesanan');
+
+        DB::table('detail_items')->insert([
+            'id_pesanan' => $orderId,
+            'id_alat' => $alatId,
+            'id_makanan' => $makananId,
+            'nama_item' => $itemName,
+            'jumlah' => 1,
+            'harga_satuan' => $total,
+            'subtotal' => $total,
+        ]);
+
+        return $orderId;
     }
 }

@@ -4,12 +4,40 @@ namespace Tests\Feature;
 
 use App\Models\SaranKritik;
 use App\Models\User\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class AdminSaranKritikTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (! Schema::hasTable('lapangan')) {
+            Schema::create('lapangan', function (Blueprint $table): void {
+                $table->string('id_lapangan', 11)->primary();
+                $table->string('nama_lapangan', 100)->nullable();
+            });
+        }
+
+        if (! Schema::hasTable('booking')) {
+            Schema::create('booking', function (Blueprint $table): void {
+                $table->string('id_booking', 20)->primary();
+                $table->unsignedInteger('id_user')->nullable();
+                $table->string('id_lapangan', 11)->nullable();
+                $table->string('nama_pemesan', 100)->nullable();
+                $table->date('tgl_main');
+                $table->time('jam_mulai');
+                $table->unsignedTinyInteger('durasi')->default(1);
+                $table->string('status_booking', 20);
+                $table->decimal('total_bayar', 10, 2);
+            });
+        }
+    }
 
     public function test_dashboard_shows_feedback_and_removes_its_sidebar_item(): void
     {
@@ -25,7 +53,7 @@ class AdminSaranKritikTest extends TestCase
         ]);
         $this->actingAs($admin);
 
-        $html = view('admin.dashboard', [
+        $html = view('admin.dashboard.index', [
             'statistik' => [
                 'total_pengguna' => 1,
                 'turnamen_aktif' => 0,
@@ -37,6 +65,7 @@ class AdminSaranKritikTest extends TestCase
             'grafik' => ['data' => []],
             'saranKritik' => collect([$saran->load('user:id,username')]),
             'jumlahSaranKritik' => 1,
+            'tampilkanSemuaSaranKritik' => false,
         ])->render();
 
         $this->assertStringContainsString('Saran &amp; Kritik Terbaru', $html);
@@ -77,7 +106,12 @@ class AdminSaranKritikTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.saran-kritik.index'))
+            ->assertRedirect(route('admin.dashboard', ['section' => 'saran-kritik']));
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard', ['section' => 'saran-kritik']))
             ->assertOk()
+            ->assertViewIs('admin.dashboard.index')
             ->assertSee('Saran & Kritik')
             ->assertSee('Kembali ke Dashboard')
             ->assertSee(route('admin.dashboard'))
@@ -105,9 +139,10 @@ class AdminSaranKritikTest extends TestCase
         }
 
         $response = $this->actingAs($admin)
-            ->get(route('admin.saran-kritik.index'))
+            ->get(route('admin.dashboard', ['section' => 'saran-kritik']))
             ->assertOk()
-            ->assertSee('Saran & Kritik')
+            ->assertViewIs('admin.dashboard.index')
+            ->assertSee('Semua Saran & Kritik')
             ->assertSee('page=2');
 
         $this->assertCount(10, $response->viewData('saranKritik'));

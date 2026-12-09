@@ -123,7 +123,62 @@ class BookingPaymentVerificationService
                 ])
                 ->update(['status_booking' => 'dikonfirmasi']);
 
+            $this->confirmPaidFoodOrders($paymentIds);
+
             return count($bookingIds);
         });
+    }
+
+    private function confirmPaidFoodOrders(array $paymentIds): void
+    {
+        if (
+            ! Schema::hasTable('detail_items')
+            || ! Schema::hasColumn('detail_items', 'id_pembayaran')
+            || ! Schema::hasTable('pesanans')
+        ) {
+            return;
+        }
+
+        $orderIds = DB::table('detail_items')
+            ->whereIn('id_pembayaran', $paymentIds)
+            ->pluck('id_pesanan')
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($orderIds === []) {
+            return;
+        }
+
+        DB::table('pesanans')
+            ->whereIn('id_pesanan', $orderIds)
+            ->whereRaw('LOWER(status) NOT IN (?, ?, ?)', ['batal', 'dibatalkan', 'cancelled'])
+            ->update([
+                'status_pembayaran' => 'Terverifikasi',
+                'updated_at' => now(),
+            ]);
+
+        $foodOrderIds = DB::table('detail_items as food_item')
+            ->whereIn('food_item.id_pembayaran', $paymentIds)
+            ->whereNotNull('food_item.id_makanan')
+            ->whereNotExists(function ($equipmentItems): void {
+                $equipmentItems->selectRaw('1')
+                    ->from('detail_items as equipment_item')
+                    ->whereColumn('equipment_item.id_pesanan', 'food_item.id_pesanan')
+                    ->whereNotNull('equipment_item.id_alat');
+            })
+            ->distinct()
+            ->pluck('food_item.id_pesanan')
+            ->all();
+
+        if ($foodOrderIds !== []) {
+            DB::table('pesanans')
+                ->whereIn('id_pesanan', $foodOrderIds)
+                ->whereRaw('LOWER(status) NOT IN (?, ?, ?)', ['batal', 'dibatalkan', 'cancelled'])
+                ->update([
+                    'status' => 'dikonfirmasi',
+                    'updated_at' => now(),
+                ]);
+        }
     }
 }

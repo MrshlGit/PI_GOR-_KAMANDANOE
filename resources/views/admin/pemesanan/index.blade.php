@@ -13,7 +13,28 @@
         </div>
     </div>
 
-    {{-- Form booking loket dan ringkasan statistik pemesanan. --}}
+    @if (session('sukses'))
+        <p class="order-log-alert success" role="status">{{ session('sukses') }}</p>
+    @endif
+    @if (session('galat'))
+        <p class="order-log-alert error" role="alert">{{ session('galat') }}</p>
+    @endif
+
+    <nav class="order-log-tabs" aria-label="Jenis log pemesanan">
+        @foreach ([
+            'lapangan' => 'Booking Lapangan',
+            'turnamen' => 'Pengajuan Turnamen',
+            'alat' => 'Sewa Alat',
+            'makanan' => 'Pemesanan Makanan',
+        ] as $key => $label)
+            <a href="{{ route('admin.pemesanan.index', ['tab' => $key]) }}" @class(['is-active' => $tab === $key])>
+                {{ $label }} <span>{{ number_format($tabCounts[$key], 0, ',', '.') }}</span>
+            </a>
+        @endforeach
+    </nav>
+
+    @if ($tab === 'lapangan')
+    {{-- Form booking loket. --}}
     <div class="booking-overview">
         <section class="box offline-box">
             <div class="box-h">
@@ -69,12 +90,6 @@
             </form>
         </section>
 
-        <section class="stats booking-stats" aria-label="Ringkasan pemesanan">
-            <div class="box stat"><div class="h">Total Booking <i class="dot k1"></i></div><strong>{{ number_format($statistik['total'], 0, ',', '.') }}</strong></div>
-            <div class="box stat"><div class="h">Menunggu <i class="dot k2"></i></div><strong>{{ number_format($statistik['menunggu'], 0, ',', '.') }}</strong></div>
-            <div class="box stat"><div class="h">Hari Ini <i class="dot k3"></i></div><strong>{{ number_format($statistik['hari_ini'], 0, ',', '.') }}</strong></div>
-            <div class="box stat"><div class="h">Pendapatan <i class="dot k1"></i></div><strong class="money">Rp {{ number_format($statistik['jumlahPendapatan'], 0, ',', '.') }}</strong></div>
-        </section>
     </div>
 
     {{-- Pencarian, filter, bukti bayar, dan aksi status booking. --}}
@@ -83,6 +98,7 @@
             <h2>Semua Pemesanan</h2>
         </div>
         <form method="GET" action="{{ route('admin.pemesanan.index') }}" class="booking-filters">
+            <input type="hidden" name="tab" value="lapangan">
             <label class="filter-search">
                 <span>Cari pemesan / kode booking</span>
                 <input type="search" name="q" value="{{ $filter['q'] ?? '' }}" placeholder="Nama, nomor HP, atau kode...">
@@ -111,7 +127,7 @@
             </label>
             <div class="filter-actions">
                 <button class="btn kuning" type="submit">Terapkan</button>
-                <a class="btn" href="{{ route('admin.pemesanan.index') }}">Reset</a>
+                <a class="btn" href="{{ route('admin.pemesanan.index', ['tab' => 'lapangan']) }}">Reset</a>
             </div>
         </form>
 
@@ -216,6 +232,169 @@
             <div class="booking-pagination">{{ $bookings->links() }}</div>
         @endif
     </section>
+    @elseif ($tab === 'turnamen')
+        <section class="box order-log-list">
+            <div class="box-h">
+                <div>
+                    <h2>Pengajuan Turnamen dari User</h2>
+                    <p>Pengajuan baru menunggu persetujuan admin.</p>
+                </div>
+                <a class="btn" href="{{ route('admin.turnamen.index') }}">Kelola Daftar Event</a>
+            </div>
+            <div class="scroll">
+                <table class="tbl order-log-table">
+                    <thead>
+                        <tr>
+                            <th>TURNAMEN</th>
+                            <th>PENYELENGGARA</th>
+                            <th>KATEGORI</th>
+                            <th>JADWAL</th>
+                            <th>STATUS</th>
+                            <th class="kanan">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($turnamen as $event)
+                            @php
+                                $statusClass = match ($event->status) {
+                                    'menunggu' => 'wait',
+                                    'disetujui' => 'ok',
+                                    'ditolak' => 'busy',
+                                    default => '',
+                                };
+                            @endphp
+                            <tr>
+                                <td>
+                                    <strong>{{ $event->nama_turnamen }}</strong>
+                                    <small>{{ $event->lokasi ?: 'GOR Kamandanoe' }} · {{ $event->peserta_count }} peserta</small>
+                                </td>
+                                <td>{{ $event->penyelenggara?->username ?? 'Admin' }}</td>
+                                <td>{{ $event->kategori }}</td>
+                                <td>{{ $event->tgl_pelaksanaan?->locale('id')->translatedFormat('j F Y') ?? '-' }}</td>
+                                <td><span class="pill {{ $statusClass }}">{{ ucfirst($event->status) }}</span></td>
+                                <td class="order-log-actions">
+                                    @if ($event->status === 'menunggu')
+                                        <form method="POST" action="{{ route('admin.turnamen.status', $event->id_turnamen) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="disetujui">
+                                            <button class="btn kuning" type="submit">Setujui</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.turnamen.status', $event->id_turnamen) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="ditolak">
+                                            <button class="btn bahaya" type="submit">Tolak</button>
+                                        </form>
+                                    @else
+                                        <span class="muted">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td class="empty-bookings" colspan="6">Belum ada pengajuan turnamen.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            @if ($turnamen->hasPages())
+                <div class="booking-pagination">{{ $turnamen->links() }}</div>
+            @endif
+        </section>
+    @else
+        @php
+            $isFoodOrderTab = $tab === 'makanan';
+            $orderTitle = $isFoodOrderTab ? 'Log Pemesanan Makanan' : 'Log Penyewaan Alat';
+        @endphp
+        <section class="box order-log-list">
+            <div class="box-h">
+                <div>
+                    <h2>{{ $orderTitle }}</h2>
+                    <p>
+                        {{ $isFoodOrderTab
+                            ? 'Pesanan otomatis dikonfirmasi setelah admin memverifikasi pembayaran.'
+                            : 'Pesanan sewa alat menunggu konfirmasi admin.' }}
+                    </p>
+                </div>
+            </div>
+            <div class="scroll">
+                <table class="tbl order-log-table">
+                    <thead>
+                        <tr>
+                            <th>KODE</th>
+                            <th>PEMESAN</th>
+                            <th>ITEM</th>
+                            <th>TOTAL</th>
+                            <th>STATUS PESANAN</th>
+                            <th>PEMBAYARAN</th>
+                            <th class="kanan">AKSI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($orders as $order)
+                            @php
+                                $lines = $orderItems->get($order->id_pesanan, collect());
+                                $payment = $lines->first();
+                                $status = strtolower((string) $order->status);
+                                $statusClass = match ($status) {
+                                    'menunggu' => 'wait',
+                                    'dikonfirmasi', 'selesai' => 'ok',
+                                    'batal', 'dibatalkan', 'cancelled' => 'busy',
+                                    default => '',
+                                };
+                                $paymentStatus = strtolower((string) ($payment?->payment_status ?? $order->status_pembayaran));
+                                $hasPaymentProof = (bool) $payment?->id_pembayaran;
+                                $paymentVerified = in_array($paymentStatus, ['terverifikasi', 'lunas', 'paid', 'success', 'berhasil'], true);
+                            @endphp
+                            <tr>
+                                <td><span class="booking-code">#{{ $order->id_pesanan }}</span><small>{{ $order->created_at ? \Carbon\Carbon::parse($order->created_at)->format('d M Y H:i') : '-' }}</small></td>
+                                <td>{{ $order->nama_pemesan ?? 'User #'.$order->id_user }}</td>
+                                <td>
+                                    @foreach ($lines as $line)
+                                        <div>{{ $line->nama_item }} × {{ $line->jumlah }}</div>
+                                        <small>Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</small>
+                                    @endforeach
+                                </td>
+                                <td>Rp {{ number_format((float) $order->total, 0, ',', '.') }}</td>
+                                <td><span class="pill {{ $statusClass }}">{{ ucfirst($order->status) }}</span></td>
+                                <td>
+                                    <span class="pill {{ $paymentVerified ? 'ok' : 'wait' }}">
+                                        {{ $paymentVerified ? 'Terverifikasi' : ($hasPaymentProof ? 'Menunggu verifikasi' : 'Belum dibayar') }}
+                                    </span>
+                                    @if ($payment?->bukti_transfer && $payment?->id_pembayaran)
+                                        <a class="order-proof-link" href="{{ route('admin.laporan-keuangan.bukti', $payment->id_pembayaran) }}" target="_blank" rel="noopener">Lihat bukti</a>
+                                    @endif
+                                </td>
+                                <td class="order-log-actions">
+                                    @if ($tab === 'alat' && $status === 'menunggu')
+                                        <form method="POST" action="{{ route('admin.pemesanan.order-status', $order->id_pesanan) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="dikonfirmasi">
+                                            <button class="btn kuning" type="submit">Konfirmasi</button>
+                                        </form>
+                                    @elseif ($isFoodOrderTab && $payment?->id_pembayaran && $paymentStatus === 'pending')
+                                        <form method="POST" action="{{ route('admin.pemesanan.order-payment', $payment->id_pembayaran) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="btn kuning" type="submit">Verifikasi pembayaran</button>
+                                        </form>
+                                    @else
+                                        <span class="muted">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td class="empty-bookings" colspan="7">Belum ada log pemesanan.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            @if ($orders->hasPages())
+                <div class="booking-pagination">{{ $orders->links() }}</div>
+            @endif
+        </section>
+    @endif
 @endsection
 
 @push('scripts')

@@ -189,6 +189,7 @@ class AdminLaporanKeuanganTest extends TestCase
 
         $report
             ->assertOk()
+            ->assertViewIs('admin.laporan-keuangan.index')
             ->assertSeeInOrder([
                 'Dashboard',
                 'Laporan Keuangan',

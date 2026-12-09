@@ -1,14 +1,12 @@
 <?php
 
-namespace App\Services\Admin;
+namespace App\Models\Admin;
 
-use App\Models\Admin\Lapangan;
-use App\Models\User\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
-class FinanceReportService
+class LaporanKeuangan
 {
     private const BOOKING_PAID_STATUSES = ['dikonfirmasi', 'lunas', 'selesai'];
 
@@ -42,7 +40,7 @@ class FinanceReportService
         return [
             'jumlahPendapatan' => $pendapatanBooking + $pendapatanPesanan,
             'jumlahTransaksi' => $this->paidBookings()->count() + $this->paidOrders()->count(),
-            'jumlahPelanggan' => User::query()
+            'jumlahPelanggan' => ManajemenAkun::query()
                 ->where('role', 'user')
                 ->whereIn('id', $customerIds)
                 ->count(),
@@ -124,7 +122,7 @@ class FinanceReportService
             $totalByUser[$id] = ($totalByUser[$id] ?? 0) + (float) $row->total;
         }
 
-        $users = User::query()
+        $users = ManajemenAkun::query()
             ->where('role', 'user')
             ->whereIn('id', array_keys($totalByUser))
             ->get(['id', 'username'])

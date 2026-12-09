@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FinanceReportRequest;
 use App\Services\Admin\BookingPaymentProofService;
-use App\Services\Admin\FinanceReportService;
+use App\Models\Admin\LaporanKeuangan;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -13,7 +13,7 @@ class LaporanKeuanganController extends Controller
 {
     public function index(
         FinanceReportRequest $request,
-        FinanceReportService $reportService
+        LaporanKeuangan $reportService
     ): View {
         return view(
             'admin.laporan-keuangan.index',

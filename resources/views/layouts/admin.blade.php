@@ -10,7 +10,6 @@
     @stack('styles')
     {{-- Interaksi bersama yang dipakai semua menu admin. --}}
     <script src="{{ asset('js/admin.js') }}" defer></script>
-    <script src="{{ asset('js/admin-scroll.js') }}" defer></script>
 </head>
 <body class="admin-app">
 
@@ -31,14 +30,33 @@
 </svg>
 
 @php
-    $manajemenPemesananAktif = true;
+    $pemesananAktif = request()->routeIs('admin.pemesanan.*')
+        || request()->routeIs('admin.lapangan.*');
     $menu = [
-        ['Dashboard',            'grid',   'admin.dashboard',  'admin.dashboard', 'dashboard', true],
-        ['Laporan Keuangan',     'cash',   'admin.laporan-keuangan.index', 'admin.laporan-keuangan.*', 'laporan-keuangan', true],
-        ['Manajemen Pemesanan',  'cal',    'admin.pemesanan.index', 'admin.pemesanan.*', 'pemesanan', $manajemenPemesananAktif],
-        ['Manajemen Lapangan',   'pin',    'admin.lapangan.index', 'admin.lapangan.*', 'lapangan', true],
-        ['Manajemen Akun',       'user',   'admin.akun.index', 'admin.akun.*', 'akun', true],
-        ['Manajemen Turnamen',   'trophy', 'admin.turnamen.index', 'admin.turnamen.*', 'turnamen', true],
+        [
+            'Dashboard',
+            'grid',
+            route('admin.dashboard'),
+            request()->routeIs('admin.dashboard'),
+        ],
+        [
+            'Laporan Keuangan',
+            'cash',
+            route('admin.laporan-keuangan.index'),
+            request()->routeIs('admin.laporan-keuangan.*'),
+        ],
+        [
+            'Manajemen Akun',
+            'user',
+            route('admin.akun.index'),
+            request()->routeIs('admin.akun.*'),
+        ],
+        [
+            'Manajemen Turnamen',
+            'trophy',
+            route('admin.turnamen.index'),
+            request()->routeIs('admin.turnamen.*'),
+        ],
     ];
 @endphp
 
@@ -50,37 +68,25 @@
         </div>
 
         <nav class="menu">
-            @foreach ($menu as [$nama, $ikon, $rute, $pola, $section, $aktif])
-                @if ($aktif)
-                    @if ($section === 'pemesanan')
-                        <div class="admin-menu-group">
-                            <a href="{{ route($rute) }}"
-                               data-admin-section="{{ $section }}"
-                               data-admin-route="{{ route($rute) }}"
-                               @class(['on' => $pola && request()->routeIs($pola)])>
-                                <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
-                            </a>
-                            <div class="admin-menu-sub" aria-label="Pengelolaan katalog pemesanan">
-                                <a href="{{ route('admin.pemesanan.katalog.index', 'alat') }}"
-                                   @class(['on' => request()->route('kategori') === 'alat'])>Pemesanan Alat</a>
-                                <a href="{{ route('admin.pemesanan.katalog.index', 'makanan') }}"
-                                   @class(['on' => request()->route('kategori') === 'makanan'])>Pemesanan Makanan</a>
-                            </div>
-                        </div>
-                    @else
-                        <a href="{{ route($rute) }}"
-                           data-admin-section="{{ $section }}"
-                           data-admin-route="{{ route($rute) }}"
-                           @class(['on' => $pola && request()->routeIs($pola)])>
-                            <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
-                        </a>
-                    @endif
-                @else
-                    <span class="menu-disabled" aria-disabled="true">
-                        <svg class="ic"><use href="#i-{{ $ikon }}"/></svg>
-                        {{ $nama }}
-                    </span>
-                @endif
+            <details class="admin-menu-dropdown"@if ($pemesananAktif) open @endif>
+                <summary @class(['on' => $pemesananAktif])>
+                    <svg class="ic"><use href="#i-cart"/></svg>
+                    <span>Pemesanan</span>
+                    <svg class="admin-menu-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </summary>
+                <div class="admin-menu-sub">
+                    <a href="{{ route('admin.pemesanan.dashboard') }}" @class(['on' => request()->routeIs('admin.pemesanan.dashboard')])>Ringkasan</a>
+                    <a href="{{ route('admin.lapangan.index') }}" @class(['on' => request()->routeIs('admin.lapangan.*')])>Lapangan</a>
+                    <a href="{{ route('admin.pemesanan.katalog.index', 'makanan') }}" @class(['on' => request()->routeIs('admin.pemesanan.katalog.index') && request()->route('kategori') === 'makanan'])>Konsumsi</a>
+                    <a href="{{ route('admin.pemesanan.katalog.index', 'alat') }}" @class(['on' => request()->routeIs('admin.pemesanan.katalog.index') && request()->route('kategori') === 'alat'])>Alat</a>
+                </div>
+            </details>
+            @foreach ($menu as [$nama, $ikon, $url, $aktif])
+                <a href="{{ $url }}" @class(['on' => $aktif])>
+                    <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
+                </a>
             @endforeach
         </nav>
 
@@ -94,8 +100,10 @@
         </div>
     </aside>
 
-    <main class="main" data-admin-scroll-main>
-        @yield('content')
+    <main class="main">
+        <div class="admin-page-frame">
+            @yield('content')
+        </div>
     </main>
 </div>
 

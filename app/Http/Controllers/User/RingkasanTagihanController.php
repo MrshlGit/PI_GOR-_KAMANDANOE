@@ -365,6 +365,7 @@ class RingkasanTagihanController extends Controller
             $bookings,
             $subtotalDetailByPesanan,
             $totalSemuaDetail,
+            $detailItemIdsToMark,
             $namaFile
         ): string {
             $idBayar = (string) Str::uuid();
@@ -432,6 +433,14 @@ class RingkasanTagihanController extends Controller
                 'status_pembayaran'      => 'Pending',
                 'bukti_transfer'         => $namaFile,
             ]);
+
+            //ini fabian mau nambahin ini di user soalnya perlu banget ini
+            if ($detailItemIdsToMark !== [] && Schema::hasColumn('detail_items', 'id_pembayaran')) {
+                DB::table('detail_items')
+                    ->whereIn('id_detail_item', $detailItemIdsToMark)
+                    ->whereNull('id_pembayaran')
+                    ->update(['id_pembayaran' => $idBayar]);
+            }
 
             return $idBayar;
         });

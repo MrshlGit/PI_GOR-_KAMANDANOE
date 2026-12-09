@@ -20,6 +20,7 @@ use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\LayananInformasiController;
 use App\Http\Controllers\User\TurnamenController;
 use App\Http\Controllers\User\ProfilController;
+use App\Http\Controllers\HomeController;
 
 // Pembayaran
 use App\Http\Controllers\User\MenungguVerifikasiController;
@@ -27,7 +28,7 @@ use App\Http\Controllers\User\RiwayatPembayaranController;
 use App\Http\Controllers\User\RingkasanTagihanController;
 use App\Http\Controllers\User\DaftarTagihanController; // <-- Tambahkan \User di sini
 
-Route::view('/', 'home_view')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');

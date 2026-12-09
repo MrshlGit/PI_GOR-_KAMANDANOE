@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lapangan;
+use App\Models\Admin\Turnamen;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +21,14 @@ class DashboardController extends Controller
             ->orderBy('id_lapangan')
             ->get();
 
-        return view('dashboardUser', compact('lapangans'));
+        $turnamens = Turnamen::disetujui()
+            ->whereDate('tgl_pelaksanaan', '>=', today())
+            ->orderBy('tgl_pelaksanaan')
+            ->limit(8)
+            ->get();
+
+        return view('dashboardUser', compact('lapangans', 'turnamens'));
+
+
     }
 }

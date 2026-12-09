@@ -4,13 +4,7 @@
 @section('content')
 
 @php
-    $slides = [
-        ['judul' => 'Turnamen Antar Desa', 'teks' => 'Ayo ikuti ajang kejuaraan daerah Jogja', 'img' => 'turnamen1.jpg'],
-        ['judul' => 'Turnamen Antar Desa', 'teks' => 'Ayo ikuti ajang kejuaraan daerah Jogja', 'img' => 'turnamen2.jpg'],
-        ['judul' => 'Turnamen Antar Desa', 'teks' => 'Ayo ikuti ajang kejuaraan daerah Jogja', 'img' => 'turnamen3.jpg'],
-        ['judul' => 'Turnamen Antar Desa', 'teks' => 'Ayo ikuti ajang kejuaraan daerah Jogja', 'img' => 'turnamen1.jpg'],
-        ['judul' => 'Turnamen Antar Desa', 'teks' => 'Ayo ikuti ajang kejuaraan daerah Jogja', 'img' => 'turnamen2.jpg'],
-    ];
+    $fotoSlide = ['lapangan.jpeg', 'images.jpg'];
 @endphp
 
 <section class="welcome fade-up">
@@ -20,11 +14,28 @@
 
 <section class="carousel fade-up">
     <div class="track" id="track">
-        @foreach ($slides as $s)
-            <article class="slide" style="--img:url('{{ asset('img/'.$s['img']) }}')">
-                <div><b>{{ $s['judul'] }}</b><small>{{ $s['teks'] }}</small></div>
-            </article>
-        @endforeach
+        @forelse ($turnamens as $i => $t)
+            @php
+                $sisa = $t->sisaHari();
+                $tag = $sisa === 0 ? 'Hari ini' : ($sisa === 1 ? 'Besok' : 'H-' . $sisa);
+            @endphp
+            <a href="{{ route('turnamen.index') }}" class="slide"
+               style="--img:url('{{ asset('img/' . $fotoSlide[$i % count($fotoSlide)]) }}');text-decoration:none">
+                <span class="tag">{{ $tag }}</span>
+                <div>
+                    <b>{{ \Illuminate\Support\Str::limit($t->nama_turnamen, 34) }}</b>
+                    <small>{{ $t->tgl_pelaksanaan->locale('id')->translatedFormat('j M Y') }} &middot; {{ $t->lokasi ?: 'GOR Kamandanoe' }}</small>
+                </div>
+            </a>
+        @empty
+            <a href="{{ route('turnamen.index') }}" class="slide"
+               style="--img:url('{{ asset('img/lapangan.jpeg') }}');text-decoration:none">
+                <div>
+                    <b>Belum ada turnamen mendatang</b>
+                    <small>Ajukan turnamenmu di menu Info Turnamen</small>
+                </div>
+            </a>
+        @endforelse
     </div>
     <div class="dots" id="dots"></div>
 </section>

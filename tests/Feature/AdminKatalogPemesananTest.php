@@ -119,6 +119,26 @@ class AdminKatalogPemesananTest extends TestCase
         $this->assertDatabaseMissing('alats', ['id_alat' => $alat->getKey()]);
     }
 
+    public function test_alat_page_does_not_display_catalog_image_to_users(): void
+    {
+        Alat::create([
+            'nama' => 'Raket Bergambar',
+            'deskripsi' => 'Raket untuk tes gambar',
+            'harga_sewa' => 15000,
+            'stok' => 5,
+            'satuan' => 'sesi',
+            'gambar' => 'uploads/katalog/alat/raket-test.jpg',
+            'aktif' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('alat.create'))
+            ->assertOk()
+            ->assertSee('Raket Bergambar')
+            ->assertDontSee('Gambar Raket Bergambar')
+            ->assertDontSee(asset('uploads/katalog/alat/raket-test.jpg'), false);
+    }
+
     public function test_catalog_pages_show_orders_for_only_their_own_category(): void
     {
         $customer = User::create([

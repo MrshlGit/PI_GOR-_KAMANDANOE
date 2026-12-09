@@ -83,6 +83,30 @@
     padding: 13px;
 }
 
+.alat-card--with-image {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(96px, 34%);
+    grid-template-areas:
+        "details photo"
+        "actions actions";
+    align-items: start;
+}
+
+.alat-card--with-image .alat-card__details {
+    grid-area: details;
+}
+
+.alat-card--with-image .alat-card__actions {
+    grid-area: actions;
+}
+
+.alat-card__photo--image {
+    grid-area: photo;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
 .alat-card__photo {
     display: grid;
     width: 100%;
@@ -266,6 +290,13 @@
         display: grid;
         grid-template-columns: minmax(105px, .8fr) minmax(0, 1.2fr);
         align-items: stretch;
+    }
+
+    .alat-card--with-image {
+        grid-template-columns: minmax(105px, .8fr) minmax(0, 1.2fr);
+        grid-template-areas:
+            "details photo"
+            "actions actions";
     }
 
     .alat-card__photo {

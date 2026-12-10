@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class MenungguVerifikasiController extends Controller
 {
@@ -28,6 +29,60 @@ class MenungguVerifikasiController extends Controller
             ->orderByDesc('p.id_pembayaran')
             ->select('p.*', 'b.id_booking', 'b.id_user')
             ->first();
+    }
+
+    private function hitungNominalPembayaran(object $pembayaran): float
+    {
+        $pembayaranNominal = 0.0;
+        if (Schema::hasColumn('pembayaran', 'nominal_bayar') && !is_null($pembayaran->nominal_bayar ?? null)) {
+            $pembayaranNominal = (float) $pembayaran->nominal_bayar;
+        } elseif (Schema::hasColumn('pembayaran', 'total_bayar') && !is_null($pembayaran->total_bayar ?? null)) {
+            $pembayaranNominal = (float) $pembayaran->total_bayar;
+        }
+
+        if ($pembayaranNominal > 0) {
+            return $pembayaranNominal;
+        }
+
+        $hargaDb = (float) ($pembayaran->subtotal ?? $pembayaran->total_bayar ?? 0);
+        $hargaHitung = (float) ($pembayaran->harga_per_jam ?? 0) * max(1, (int) ($pembayaran->durasi ?? 1));
+
+        if ($hargaDb > 0) {
+            return $hargaDb;
+        }
+
+        $totalDetail = 0.0;
+        if (!empty($pembayaran->id_booking) && Schema::hasTable('detail_items')) {
+            $rawDetailItems = DB::table('detail_items as d')
+                ->leftJoin('alats as a', 'd.id_alat', '=', 'a.id_alat')
+                ->leftJoin('makanans as m', 'd.id_makanan', '=', 'm.id_makanan')
+                ->select(
+                    'd.jumlah',
+                    'd.harga_satuan',
+                    'd.subtotal',
+                    'd.id_alat',
+                    'd.id_makanan',
+                    'a.harga_sewa as harga_alat',
+                    'm.harga_sewa as harga_makanan'
+                )
+                ->where('d.id_pesanan', $pembayaran->id_booking)
+                ->get();
+
+            foreach ($rawDetailItems as $detail) {
+                $jumlahItem  = max(1, (int) ($detail->jumlah ?? 1));
+                $subtotalDb  = (float) ($detail->subtotal ?? 0);
+                $hargaSatuan = (float) ($detail->harga_satuan ?? 0);
+                $hargaRef    = !is_null($detail->id_makanan)
+                    ? (float) ($detail->harga_makanan ?? 0)
+                    : (float) ($detail->harga_alat ?? 0);
+
+                $totalDetail += $subtotalDb > 0
+                    ? $subtotalDb
+                    : ($hargaSatuan > 0 ? $hargaSatuan * $jumlahItem : $hargaRef * $jumlahItem);
+            }
+        }
+
+        return $hargaHitung + $totalDetail;
     }
 
     public function status(Request $request, $id)
@@ -116,9 +171,7 @@ class MenungguVerifikasiController extends Controller
         $statusNormalized = strtolower(trim((string) ($pembayaran->status_pembayaran ?? '')));
         $isTerverifikasi = in_array($statusNormalized, ['terverifikasi', 'lunas', 'paid'], true);
 
-        $hargaDb = (float) ($pembayaran->subtotal ?? $pembayaran->total_bayar ?? 0);
-        $hargaHitung = (float) ($pembayaran->harga_per_jam ?? 0) * max(1, (int) ($pembayaran->durasi ?? 1));
-        $nominal = $hargaDb >= 1000 ? $hargaDb : $hargaHitung;
+        $nominal = $this->hitungNominalPembayaran($pembayaran);
         $totalFormatted = 'Rp. ' . number_format($nominal, 0, ',', '.');
 
         return view('ViewLayananInformasi', compact(
@@ -167,49 +220,8 @@ class MenungguVerifikasiController extends Controller
             return redirect()->route('pembayaran.riwayat');
         }
 
-        $hargaDb = (float) ($pembayaran->subtotal ?? $pembayaran->total_bayar ?? 0);
-        $hargaHitung = (float) ($pembayaran->harga_per_jam ?? 0) * max(1, (int) ($pembayaran->durasi ?? 1));
-
-        if ($hargaDb >= 1000) {
-            $nominal = $hargaDb;
-        } else {
-            $totalDetail = 0.0;
-            $rawDetailItems = collect();
-
-            if (!empty($pembayaran->id_booking)) {
-                $rawDetailItems = DB::table('detail_items as d')
-                    ->leftJoin('alats as a', 'd.id_alat', '=', 'a.id_alat')
-                    ->leftJoin('makanans as m', 'd.id_makanan', '=', 'm.id_makanan')
-                    ->select(
-                        'd.jumlah',
-                        'd.harga_satuan',
-                        'd.subtotal',
-                        'd.id_alat',
-                        'd.id_makanan',
-                        'a.harga_sewa as harga_alat',
-                        'm.harga_sewa as harga_makanan'
-                    )
-                    ->where('d.id_pesanan', $pembayaran->id_booking)
-                    ->get();
-            }
-
-            foreach ($rawDetailItems as $detail) {
-                $jumlahItem  = max(1, (int) ($detail->jumlah ?? 1));
-                $subtotalDb  = (float) ($detail->subtotal ?? 0);
-                $hargaSatuan = (float) ($detail->harga_satuan ?? 0);
-                $hargaRef    = !is_null($detail->id_makanan)
-                    ? (float) ($detail->harga_makanan ?? 0)
-                    : (float) ($detail->harga_alat ?? 0);
-
-                $totalDetail += $subtotalDb > 0
-                    ? $subtotalDb
-                    : ($hargaSatuan > 0 ? $hargaSatuan * $jumlahItem : $hargaRef * $jumlahItem);
-            }
-
-            $nominal = $hargaHitung + $totalDetail;
-        }
-
-        $totalFormatted = 'Rp ' . number_format($nominal, 0, ',', '.');
+        $nominal = $this->hitungNominalPembayaran($pembayaran);
+        $totalFormatted = 'Rp. ' . number_format($nominal, 0, ',', '.');
 
         return view('ViewMenungguVerifikasi', compact(
             'pembayaran',

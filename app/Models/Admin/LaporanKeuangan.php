@@ -7,6 +7,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class LaporanKeuangan
+
 {
     private const BOOKING_PAID_STATUSES = ['dikonfirmasi', 'lunas', 'selesai'];
 

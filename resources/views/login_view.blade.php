@@ -44,7 +44,7 @@
                 </div>
 
                 <div class="field">
-                    <div class="label-row"><label for="password" style="margin:0">Password</label><a href="#">Lupa Kata Sandi?</a></div>
+                    <div class="label-row"><label for="password" style="margin:0">Password</label><a href="{{ route('password.request') }}">Lupa Kata Sandi?</a></div>
                     <div class="input-wrap">
                         <svg class="ic"><use href="#i-lock"/></svg>
                         <input class="input" id="password" type="password" name="password" placeholder="Minimal 8 karakter" required>
@@ -52,7 +52,7 @@
                     </div>
                 </div>
 
-                <label class="check"><input type="checkbox" name="setuju" checked> Saya menyetujui ketentuan pengguna</label>
+                <label class="check"><input type="checkbox" name="setuju" required> <span>Saya menyetujui <a href="{{ route('ketentuan') }}" target="_blank" rel="noopener" style="color:#e97a1d;font-weight:600">ketentuan pengguna</a></span></label>
 
                 <button type="submit" class="button">Login →</button>
             </form>

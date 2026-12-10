@@ -8,10 +8,7 @@
 @section('content')
 @php
     $rupiah = fn ($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
-    $warna = [
-        'menunggu' => 'wait', 'dikonfirmasi' => 'info', 'lunas' => 'ok',
-        'selesai' => 'mut', 'batal' => 'bad', 'dibatalkan' => 'bad', 'cancelled' => 'bad',
-    ];
+    
     $data = [
         ['Username', $user->username ?: '-'],
         ['Email', $user->email ?: '-'],
@@ -77,42 +74,6 @@
         @endforeach
     </section>
 
-    {{-- ===== BOOKING TERAKHIR ===== --}}
-    <section class="pf-card">
-        <div class="pf-bar">
-            <h3>Booking Terakhir</h3>
-            <a href="{{ route('tagihan.index') }}">Lihat semua</a>
-        </div>
-
-        @if ($terakhir->isEmpty())
-            <p class="pf-empty">Kamu belum pernah melakukan pemesanan.</p>
-        @else
-            <div class="pf-scroll">
-                <table class="pf-table">
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Lapangan</th>
-                            <th>Jam</th>
-                            <th>Status</th>
-                            <th class="kanan">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($terakhir as $b)
-                            @php $st = strtolower((string) $b->status_booking); @endphp
-                            <tr>
-                                <td>{{ $b->tgl_main?->locale('id')->translatedFormat('j M Y') ?? '-' }}</td>
-                                <td>{{ $b->lapangan->nama_lapangan ?? 'Lapangan ' . $b->id_lapangan }}</td>
-                                <td>{{ substr((string) $b->jam_mulai, 0, 5) }} &middot; {{ max(1, (int) $b->durasi) }} jam</td>
-                                <td><span class="pf-chip {{ $warna[$st] ?? 'mut' }}">{{ ucfirst($st) }}</span></td>
-                                <td class="kanan">{{ $rupiah($b->total_bayar) }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </section>
+    
 </div>
 @endsection

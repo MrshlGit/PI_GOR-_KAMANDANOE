@@ -85,10 +85,11 @@
 
 .alat-card--with-image {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(96px, 34%);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-        "details photo"
-        "actions actions";
+        "photo"
+        "details"
+        "actions";
     align-items: start;
 }
 
@@ -103,7 +104,7 @@
 .alat-card__photo--image {
     grid-area: photo;
     width: 100%;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 1.75 / 1;
     object-fit: cover;
 }
 
@@ -120,6 +121,18 @@
 .alat-card__photo svg {
     width: 76px;
     height: 76px;
+}
+
+.alat-card__photo img {
+    width: 100%;
+    height: 100%;
+    padding: 8px;
+    object-fit: contain;
+}
+
+.alat-card__photo span {
+    color: #738096;
+    font-size: .73rem;
 }
 
 .alat-card__details {
@@ -292,16 +305,21 @@
         align-items: stretch;
     }
 
-    .alat-card--with-image {
-        grid-template-columns: minmax(105px, .8fr) minmax(0, 1.2fr);
-        grid-template-areas:
-            "details photo"
-            "actions actions";
-    }
-
     .alat-card__photo {
         align-self: start;
         aspect-ratio: 1 / 1;
+    }
+
+    .alat-card--with-image {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "photo"
+            "details"
+            "actions";
+    }
+
+    .alat-card--with-image .alat-card__photo--image {
+        aspect-ratio: 1.75 / 1;
     }
 
     .alat-card__photo svg {

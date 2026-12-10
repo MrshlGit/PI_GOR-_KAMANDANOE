@@ -151,7 +151,7 @@
                             </form>
                         @endif
                     @elseif ($fase === 'buka')
-                        <button type="button" class="tn-btn sm" data-open="dlg-daftar-{{ $t->id_turnamen }}">Daftar Tim</button>
+                        <button type="button" class="tn-btn sm" data-open="dlg-daftar-{{ $t->id_turnamen }}">Daftar</button>
                     @else
                         <button type="button" class="tn-btn sm" disabled>{{ $teksFase }}</button>
                     @endif
@@ -315,6 +315,7 @@
             <section class="tn-lapangan-panel" role="dialog" aria-modal="true" aria-labelledby="tn-lapangan-title">
                 <div class="tn-dact">
                     <h2>Validasi Data</h2>
+                    <br></br>
                     <p>Silahkan ajukan turnamen</p>
                     <!-- <label for="dlg-ajukan-data" class="tn-btn ghost">Kembali</label> -->
                 

@@ -20,6 +20,8 @@ use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\LayananInformasiController;
 use App\Http\Controllers\User\TurnamenController;
 use App\Http\Controllers\User\ProfilController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\User\LupaPasswordController;
 
 // Pembayaran
 use App\Http\Controllers\User\MenungguVerifikasiController;
@@ -27,7 +29,13 @@ use App\Http\Controllers\User\RiwayatPembayaranController;
 use App\Http\Controllers\User\RingkasanTagihanController;
 use App\Http\Controllers\User\DaftarTagihanController; // <-- Tambahkan \User di sini
 
-Route::view('/', 'home_view')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/lupa-password', [LupaPasswordController::class, 'form'])->name('password.request');
+Route::post('/lupa-password', [LupaPasswordController::class, 'kirim'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-password/{token}', [LupaPasswordController::class, 'resetForm'])->name('password.reset');
+Route::post('/reset-password', [LupaPasswordController::class, 'reset'])->name('password.update');
+Route::view('/ketentuan', 'ketentuan_view')->name('ketentuan');
 
 Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');

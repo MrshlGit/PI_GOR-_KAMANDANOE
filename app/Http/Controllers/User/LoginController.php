@@ -22,12 +22,17 @@ class LoginController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
+        $data = $request->validate([
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
+            'setuju' => ['accepted'],
+        ], [
+            'username.required' => 'Username wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+            'setuju.accepted' => 'Kamu harus menyetujui ketentuan pengguna.',
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (!Auth::attempt(['username' => $data['username'], 'password' => $data['password']])) {
             return back()
                 ->withErrors(['username' => 'Username atau password salah.'])
                 ->onlyInput('username');

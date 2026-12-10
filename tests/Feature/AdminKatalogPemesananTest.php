@@ -37,7 +37,7 @@ class AdminKatalogPemesananTest extends TestCase
             ->assertOk()
             ->assertSee('Pemesanan Makanan')
             ->assertSee(route('admin.pemesanan.dashboard'))
-            ->assertSee('makanans');
+            ->assertDontSee('makanans');
 
         $this->post(route('admin.pemesanan.katalog.store', 'makanan'), [
             'nama' => 'Air Mineral',
@@ -156,7 +156,7 @@ class AdminKatalogPemesananTest extends TestCase
             'nama' => 'Minuman User',
             'harga_sewa' => 5000,
             'stok' => 8,
-            'satuan' => 'botol',
+            'satuan' => 'sesi',
             'aktif' => true,
         ]);
 
@@ -191,6 +191,13 @@ class AdminKatalogPemesananTest extends TestCase
             ->assertViewIs('admin.alat.index')
             ->assertSee('Daftar Pesanan Alat')
             ->assertSee('Raket User')
+            ->assertSee('catalog-delete-form')
+            ->assertDontSee('Item yang sudah memiliki riwayat pesanan harus dinonaktifkan, bukan dihapus.')
+            ->assertSee('admin-catalog-page', false)
+            ->assertSee('catalog-file-dropzone')
+            ->assertSee('value="sesi"', false)
+            ->assertDontSee('Kelola katalog, harga, dan stok alat.')
+            ->assertDontSee('Data akan tersimpan di tabel')
             ->assertSee('Lihat bukti')
             ->assertDontSee('Minuman User');
 
@@ -199,8 +206,23 @@ class AdminKatalogPemesananTest extends TestCase
             ->assertOk()
             ->assertViewIs('admin.konsumsi.index')
             ->assertSee('Daftar Pesanan Makanan')
+            ->assertSee('catalog-delete-form')
+            ->assertDontSee('Item yang sudah memiliki riwayat pesanan harus dinonaktifkan, bukan dihapus.')
+            ->assertSee('admin-catalog-page', false)
+            ->assertSee('admin-food-page', false)
             ->assertSee('Minuman User')
+            ->assertSee('value="porsi"', false)
+            ->assertSee('8 porsi')
+            ->assertSee('catalog-file-dropzone')
+            ->assertSee('name="_method" value="PATCH"', false)
+            ->assertDontSee('Kelola katalog, harga, dan stok makanan.')
+            ->assertDontSee('Data akan tersimpan di tabel')
             ->assertDontSee('Raket User');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.katalog.index', 'alat'))
+            ->assertOk()
+            ->assertDontSee('admin-food-page');
     }
 
     public function test_admin_can_upload_an_item_image(): void
@@ -296,6 +318,10 @@ class AdminKatalogPemesananTest extends TestCase
             'id_makanan' => $makanan->getKey(),
             'jumlah' => 2,
         ]);
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.katalog.index', 'makanan'))
+            ->assertOk()
+            ->assertSee('Jus Jeruk');
 
         $alat = Alat::create([
             'nama' => 'Raket Pesanan',
@@ -318,6 +344,10 @@ class AdminKatalogPemesananTest extends TestCase
             'id_alat' => $alat->getKey(),
             'stok' => 3,
         ]);
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.katalog.index', 'alat'))
+            ->assertOk()
+            ->assertSee('Raket Pesanan');
     }
 
     private function createItemOrder(User $customer, ?int $alatId, ?int $makananId, string $itemName): int

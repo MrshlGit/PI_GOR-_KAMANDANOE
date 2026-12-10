@@ -97,8 +97,6 @@
         </div>
     </section>
 
-    @include('admin.pemesanan._booking-management')
-
     {{-- Kartu lapangan, status, dan pengaturan lapangan. --}}
     <section class="box courts-box">
         <div class="box-h">
@@ -196,6 +194,8 @@
             @endforelse
         </div>
     </section>
+
+    @include('admin.pemesanan._booking-management')
 
     <div @class(['modal', 'open' => $errors->tambah->any()]) id="m-tambah">
         <div class="modal-box">

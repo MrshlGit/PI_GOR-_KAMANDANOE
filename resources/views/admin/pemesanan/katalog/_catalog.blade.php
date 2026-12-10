@@ -2,7 +2,6 @@
         <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <div class="judul">
             <h1>Pemesanan {{ $judulKategori }}</h1>
-            <p>Kelola katalog, harga, dan stok {{ strtolower($judulKategori) }}.</p>
         </div>
     </div>
 
@@ -21,7 +20,6 @@
         <div class="box-h">
             <div>
                 <h2>Tambah {{ $judulKategori }}</h2>
-                <p>Data akan tersimpan di tabel <code>{{ $kategori === 'makanan' ? 'makanans' : 'alats' }}</code>.</p>
             </div>
         </div>
         <form method="POST" action="{{ route('admin.pemesanan.katalog.store', $kategori) }}" enctype="multipart/form-data" class="catalog-form">
@@ -81,7 +79,7 @@
                     <div class="catalog-stock">
                         <div>
                             <span>Stok saat ini</span>
-                            <strong>{{ number_format((int) $item->stok, 0, ',', '.') }} {{ $item->satuan }}</strong>
+                            <strong>{{ number_format((int) $item->stok, 0, ',', '.') }} {{ $kategori === 'makanan' && strtolower((string) $item->satuan) === 'sesi' ? 'porsi' : $item->satuan }}</strong>
                         </div>
                         <form method="POST" action="{{ route('admin.pemesanan.katalog.stock', [$kategori, $item->getKey()]) }}" class="catalog-stock-form">
                             @csrf
@@ -105,7 +103,6 @@
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn bahaya">Hapus item</button>
-                        <small>Item yang sudah memiliki riwayat pesanan harus dinonaktifkan, bukan dihapus.</small>
                     </form>
                 </article>
             @empty
@@ -188,6 +185,7 @@
                                 @elseif ($kategori === 'makanan' && $payment?->id_pembayaran && $paymentStatus === 'pending')
                                     <form method="POST" action="{{ route('admin.pemesanan.order-payment', $payment->id_pembayaran) }}">
                                         @csrf
+                                        @method('PATCH')
                                         <input type="hidden" name="kembali_ke_katalog" value="{{ $kategori }}">
                                         <button class="btn kuning" type="submit">Verifikasi pembayaran</button>
                                     </form>

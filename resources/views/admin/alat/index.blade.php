@@ -7,5 +7,11 @@
 @endpush
 
 @section('content')
-    @include('admin.pemesanan.katalog._catalog')
+    <div class="admin-catalog-page admin-equipment-page">
+        @include('admin.pemesanan.katalog._catalog')
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/admin-catalog.js') }}" defer></script>
+@endpush

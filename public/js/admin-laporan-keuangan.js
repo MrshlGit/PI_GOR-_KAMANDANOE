@@ -7,66 +7,86 @@ const escapeText = value => String(value).replace(/[&<>"']/g, character => ({
   "'": '&#039;'
 }[character]));
 
-// Grafik batang: pendapatan per lapangan pada periode yang dipilih.
+// Grafik garis: penjualan per lapangan, makanan, dan alat pada periode yang dipilih.
 const chartElement = document.querySelector('#finance-chart');
 if (chartElement) {
   const chart = JSON.parse(chartElement.dataset.chart);
 
-  if (!chart.periods.length || !chart.courts.length) {
-    chartElement.innerHTML = '<p class="finance-chart-empty">Data lapangan belum tersedia.</p>';
+  if (!chart.periods.length || !chart.series.length) {
+    chartElement.innerHTML = '<p class="finance-chart-empty">Data penjualan belum tersedia.</p>';
   } else {
     const allValues = chart.periods.flatMap(period => period.values);
     const maximum = Math.max(0, ...allValues);
-    const tickStep = Math.max(50000, Math.ceil(maximum / 200000) * 50000);
-    const tickCount = Math.max(1, Math.ceil(maximum / tickStep));
-    const ticks = Array.from({ length: tickCount + 1 }, (_, index) => index * tickStep);
+    const tickStep = Math.max(50000, Math.ceil(maximum / 3 / 50000) * 50000);
+    const maximumValue = tickStep * 3;
+    const chartWidth = Math.max(700, chartElement.clientWidth, chart.periods.length * 100 + 100);
+    const chartHeight = 300;
+    const plot = {
+      left: 104,
+      right: chartWidth - 20,
+      top: 16,
+      bottom: chartHeight - 42
+    };
+    const plotHeight = plot.bottom - plot.top;
+    const xPosition = index => chart.periods.length === 1
+      ? (plot.left + plot.right) / 2
+      : plot.left + index / (chart.periods.length - 1) * (plot.right - plot.left);
+    const yPosition = value => plot.bottom - (value / maximumValue) * plotHeight;
 
-    const legend = chart.courts.map(court => `
+    const legend = chart.series.map(series => `
       <span class="finance-chart-legend-item">
-        <i class="finance-chart-swatch" style="background:${court.warna}"></i>
-        ${escapeText(court.nama)}
+        <i class="finance-chart-swatch" style="background:${escapeText(series.warna)}"></i>
+        ${escapeText(series.nama)}
       </span>
     `).join('');
 
-    const maximumValue = tickCount * tickStep;
-    const axisTicks = [...ticks].reverse().map(tick => `
-      <span>${formatRupiah(tick)}</span>
+    const grid = Array.from({ length: 4 }, (_, index) => {
+      const value = tickStep * (3 - index);
+      const y = yPosition(value);
+      return `
+        <line class="finance-chart-grid-line" x1="${plot.left}" y1="${y}" x2="${plot.right}" y2="${y}"></line>
+        <text class="finance-chart-y-label" x="${plot.left - 10}" y="${y + 4}" text-anchor="end">${formatRupiah(value)}</text>
+      `;
+    }).join('');
+    const periodLabels = chart.periods.map((period, index) => `
+      <text class="finance-chart-x-label" x="${xPosition(index)}" y="${chartHeight - 12}" text-anchor="middle">
+        ${escapeText(period.label)}
+      </text>
     `).join('');
-    const gridLines = ticks.slice(1, -1).map(tick => `
-      <i class="finance-chart-grid-line" style="bottom:${tick / maximumValue * 100}%"></i>
-    `).join('');
-    const periodGroups = chart.periods.map(period => `
-      <div class="finance-chart-group" aria-label="${escapeText(period.label)}">
-        <div class="finance-chart-bars">
-          ${chart.courts.map((court, index) => {
-            const amount = period.values[index] || 0;
-            const height = Math.min(100, amount / maximumValue * 100);
-            return `
-              <i
-                class="finance-column"
-                style="height:${height}%;background:${court.warna}"
-                title="${escapeText(court.nama)} · ${escapeText(period.label)}: ${formatRupiah(amount)}"
-                aria-label="${escapeText(court.nama)} · ${escapeText(period.label)}: ${formatRupiah(amount)}"
-              ></i>
-            `;
-          }).join('')}
-        </div>
-        <span class="finance-period-label">${escapeText(period.label)}</span>
-      </div>
-    `).join('');
+    const lines = chart.series.map((series, seriesIndex) => {
+      const points = chart.periods.map((period, periodIndex) => ({
+        x: xPosition(periodIndex),
+        y: yPosition(period.values[seriesIndex] || 0),
+        value: period.values[seriesIndex] || 0,
+        label: period.label
+      }));
+      const polyline = points.map(point => `${point.x},${point.y}`).join(' ');
+      const circles = points.map(point => `
+        <circle class="finance-chart-point" cx="${point.x}" cy="${point.y}" r="4" fill="${escapeText(series.warna)}">
+          <title>${escapeText(series.nama)} · ${escapeText(point.label)}: ${formatRupiah(point.value)}</title>
+        </circle>
+      `).join('');
+
+      return `
+        <polyline class="finance-chart-line" points="${polyline}" stroke="${escapeText(series.warna)}"></polyline>
+        ${circles}
+      `;
+    }).join('');
 
     chartElement.innerHTML = `
       <div class="finance-chart-legend">${legend}</div>
       <div class="finance-chart-scroll">
-        <div class="finance-chart-columns" style="--period-count:${chart.periods.length};min-width:${Math.max(620, chart.periods.length * 78)}px">
-          <div class="finance-chart-y-axis" aria-label="Nilai booking dalam rupiah">
-            ${axisTicks}
-          </div>
-          <div class="finance-chart-plot" style="--tick-count:${tickCount}">
-            <div class="finance-chart-grid" aria-hidden="true">${gridLines}</div>
-            ${periodGroups}
-          </div>
-        </div>
+        <svg
+          class="finance-line-chart"
+          viewBox="0 0 ${chartWidth} ${chartHeight}"
+          style="min-width:${chartWidth}px"
+          role="img"
+          aria-label="Grafik penjualan berdasarkan lapangan, makanan, dan alat"
+        >
+          ${grid}
+          ${periodLabels}
+          ${lines}
+        </svg>
       </div>
     `;
   }

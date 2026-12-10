@@ -10,6 +10,8 @@ class LaporanKeuangan
 {
     private const BOOKING_PAID_STATUSES = ['dikonfirmasi', 'lunas', 'selesai'];
 
+    private const ORDER_CONFIRMED_STATUSES = ['dikonfirmasi', 'lunas', 'selesai'];
+
     private const PAYMENT_PAID_STATUSES = [
         'lunas', 'terverifikasi', 'disetujui', 'approved', 'paid', 'success', 'berhasil',
     ];
@@ -18,6 +20,8 @@ class LaporanKeuangan
 
     private const CHART_COLORS = ['#f98a2e', '#3b82f6', '#22a06b', '#8b5cf6'];
 
+    private const PRODUCT_CHART_COLORS = ['#ef6f6c', '#22a06b'];
+
     public function build(string $periode): array
     {
         $pendapatanBooking = (float) $this->paidBookings()->sum('booking.total_bayar');
@@ -25,21 +29,23 @@ class LaporanKeuangan
 
         return [
             'periode' => $periode,
-            'grafik' => $this->grafikPendapatanLapangan($periode, $lapangans),
+            'grafik' => $this->grafikPenjualan($periode, $lapangans),
             'kategoriPenjualan' => $this->kategoriPenjualan($pendapatanBooking),
             'topPelanggan' => $this->topPelanggan(),
+            'topMakanan' => $this->topItems('makanan'),
+            'topAlat' => $this->topItems('alat'),
         ];
     }
 
     public function summary(): array
     {
         $pendapatanBooking = (float) $this->paidBookings()->sum('booking.total_bayar');
-        $pendapatanPesanan = (float) $this->paidOrders()->sum('pesanans.total');
+        $pendapatanPesanan = (float) $this->reportableOrders()->sum('pesanans.total');
         $customerIds = $this->customerIds();
 
         return [
             'jumlahPendapatan' => $pendapatanBooking + $pendapatanPesanan,
-            'jumlahTransaksi' => $this->paidBookings()->count() + $this->paidOrders()->count(),
+            'jumlahTransaksi' => $this->paidBookings()->count() + $this->reportableOrders()->count(),
             'jumlahPelanggan' => ManajemenAkun::query()
                 ->where('role', 'user')
                 ->whereIn('id', $customerIds)
@@ -73,14 +79,19 @@ class LaporanKeuangan
             });
     }
 
-    private function paidOrders(): Builder
+    private function reportableOrders(): Builder
     {
         return DB::table('pesanans')
             ->whereNotIn(DB::raw('LOWER(pesanans.status)'), self::CANCELLED_STATUSES)
-            ->whereIn(
-                DB::raw('LOWER(pesanans.status_pembayaran)'),
-                self::PAYMENT_PAID_STATUSES
-            );
+            ->where(function (Builder $query): void {
+                $query->whereIn(
+                    DB::raw('LOWER(pesanans.status)'),
+                    self::ORDER_CONFIRMED_STATUSES
+                )->orWhereIn(
+                    DB::raw('LOWER(pesanans.status_pembayaran)'),
+                    self::PAYMENT_PAID_STATUSES
+                );
+            });
     }
 
     private function customerIds(): array
@@ -110,7 +121,7 @@ class LaporanKeuangan
             ->selectRaw('SUM(booking.total_bayar) as total')
             ->groupBy('booking.id_user')
             ->get();
-        $orderTotals = $this->paidOrders()
+        $orderTotals = $this->reportableOrders()
             ->whereNotNull('pesanans.id_user')
             ->select('pesanans.id_user')
             ->selectRaw('SUM(pesanans.total) as total')
@@ -143,18 +154,48 @@ class LaporanKeuangan
         return array_slice($ranking, 0, 5);
     }
 
+    private function topItems(string $category): array
+    {
+        [$itemColumn, $productTable] = match ($category) {
+            'makanan' => ['id_makanan', 'makanans'],
+            'alat' => ['id_alat', 'alats'],
+            default => throw new \InvalidArgumentException('Kategori item tidak dikenal.'),
+        };
+
+        return $this->reportableOrders()
+            ->join('detail_items as order_item', 'order_item.id_pesanan', '=', 'pesanans.id_pesanan')
+            ->leftJoin(
+                $productTable.' as product',
+                'product.'.$itemColumn,
+                '=',
+                'order_item.'.$itemColumn
+            )
+            ->whereNotNull('order_item.'.$itemColumn)
+            ->selectRaw('COALESCE(product.nama, order_item.nama_item) as nama')
+            ->selectRaw("COALESCE(product.satuan, 'unit') as satuan")
+            ->selectRaw('SUM(order_item.jumlah) as jumlah')
+            ->groupBy(
+                'order_item.'.$itemColumn,
+                'product.nama',
+                'product.satuan',
+                'order_item.nama_item'
+            )
+            ->orderByDesc('jumlah')
+            ->orderBy('nama')
+            ->limit(5)
+            ->get()
+            ->map(fn (object $item): array => [
+                'nama' => (string) $item->nama,
+                'jumlah' => (int) $item->jumlah,
+                'satuan' => (string) $item->satuan,
+            ])
+            ->all();
+    }
+
     private function kategoriPenjualan(float $pendapatanBooking): array
     {
-        $itemQuery = DB::table('detail_items')
-            ->join('pesanans', 'pesanans.id_pesanan', '=', 'detail_items.id_pesanan')
-            ->whereNotIn(
-                DB::raw('LOWER(pesanans.status)'),
-                self::CANCELLED_STATUSES
-            )
-            ->whereIn(
-                DB::raw('LOWER(pesanans.status_pembayaran)'),
-                self::PAYMENT_PAID_STATUSES
-            );
+        $itemQuery = $this->reportableOrders()
+            ->join('detail_items', 'detail_items.id_pesanan', '=', 'pesanans.id_pesanan');
         $makanan = (float) (clone $itemQuery)
             ->whereNotNull('detail_items.id_makanan')
             ->sum('detail_items.subtotal');
@@ -169,39 +210,46 @@ class LaporanKeuangan
         ];
     }
 
-    private function grafikPendapatanLapangan(string $periode, Collection $lapangans): array
+    private function grafikPenjualan(string $periode, Collection $lapangans): array
     {
         $rentang = $this->rentangGrafik($periode);
         $awal = $rentang[0]['awal'];
         $akhir = $rentang[count($rentang) - 1]['akhir'];
-        $bucket = match ($periode) {
-            'hari' => 'DATE(booking.tgl_main)',
-            'bulan' => DB::connection()->getDriverName() === 'sqlite'
-                ? "strftime('%Y-%m', booking.tgl_main)"
-                : "DATE_FORMAT(booking.tgl_main, '%Y-%m')",
-            'tahun' => DB::connection()->getDriverName() === 'sqlite'
-                ? "strftime('%Y', booking.tgl_main)"
-                : 'YEAR(booking.tgl_main)',
-        };
-        $hasil = DB::table('booking')
-            ->whereIn(
-                DB::raw('LOWER(booking.status_booking)'),
-                self::BOOKING_PAID_STATUSES
-            )
+        $bookingBucket = $this->bucketExpression($periode, 'booking.tgl_main');
+        $bookingTotals = $this->paidBookings()
             ->whereBetween('booking.tgl_main', [$awal->toDateString(), $akhir->toDateString()])
             ->select('booking.id_lapangan')
-            ->selectRaw("{$bucket} as bucket")
+            ->selectRaw("{$bookingBucket} as bucket")
             ->selectRaw('SUM(booking.total_bayar) as total')
             ->groupBy('booking.id_lapangan')
-            ->groupByRaw($bucket)
+            ->groupByRaw($bookingBucket)
             ->get();
-        $totalPerLapangan = [];
+        $totalPerSeries = [];
 
-        foreach ($hasil as $row) {
-            $totalPerLapangan[(string) $row->id_lapangan][(string) $row->bucket] = (float) $row->total;
+        foreach ($bookingTotals as $row) {
+            $totalPerSeries[(string) $row->id_lapangan][(string) $row->bucket] = (float) $row->total;
         }
 
-        $daftarLapangan = $lapangans->values()->map(
+        foreach (['makanan' => 'id_makanan', 'alat' => 'id_alat'] as $category => $itemColumn) {
+            $orderBucket = $this->bucketExpression($periode, 'pesanans.created_at');
+            $orderTotals = $this->reportableOrders()
+                ->join('detail_items as order_item', 'order_item.id_pesanan', '=', 'pesanans.id_pesanan')
+                ->whereNotNull('order_item.'.$itemColumn)
+                ->whereBetween(
+                    'pesanans.created_at',
+                    [$awal->toDateTimeString(), $akhir->toDateTimeString()]
+                )
+                ->selectRaw("{$orderBucket} as bucket")
+                ->selectRaw('SUM(order_item.subtotal) as total')
+                ->groupByRaw($orderBucket)
+                ->get();
+
+            foreach ($orderTotals as $row) {
+                $totalPerSeries[$category][(string) $row->bucket] = (float) $row->total;
+            }
+        }
+
+        $series = $lapangans->values()->map(
             function (Lapangan $lapangan, int $index): array {
                 return [
                     'id' => (string) $lapangan->id_lapangan,
@@ -209,14 +257,25 @@ class LaporanKeuangan
                     'warna' => self::CHART_COLORS[$index % count(self::CHART_COLORS)],
                 ];
             }
-        );
+        )->all();
+        $series[] = [
+            'id' => 'makanan',
+            'nama' => 'Pemesanan Makanan',
+            'warna' => self::PRODUCT_CHART_COLORS[0],
+        ];
+        $series[] = [
+            'id' => 'alat',
+            'nama' => 'Penyewaan Alat',
+            'warna' => self::PRODUCT_CHART_COLORS[1],
+        ];
         $dataPeriode = array_map(
-            function (array $titik) use ($totalPerLapangan, $daftarLapangan): array {
+            function (array $titik) use ($totalPerSeries, $series): array {
                 return [
                     'label' => $titik['label'],
-                    'values' => $daftarLapangan->map(
-                        fn (array $lapangan): float => $totalPerLapangan[$lapangan['id']][$titik['key']] ?? 0.0
-                    )->all(),
+                    'values' => array_map(
+                        fn (array $item): float => $totalPerSeries[$item['id']][$titik['key']] ?? 0.0,
+                        $series
+                    ),
                 ];
             },
             $rentang
@@ -224,8 +283,23 @@ class LaporanKeuangan
 
         return [
             'periods' => $dataPeriode,
-            'courts' => $daftarLapangan->all(),
+            'series' => $series,
         ];
+    }
+
+    private function bucketExpression(string $periode, string $column): string
+    {
+        $sqlite = DB::connection()->getDriverName() === 'sqlite';
+
+        return match ($periode) {
+            'hari' => "DATE({$column})",
+            'bulan' => $sqlite
+                ? "strftime('%Y-%m', {$column})"
+                : "DATE_FORMAT({$column}, '%Y-%m')",
+            'tahun' => $sqlite
+                ? "strftime('%Y', {$column})"
+                : "YEAR({$column})",
+        };
     }
 
     private function rentangGrafik(string $periode): array

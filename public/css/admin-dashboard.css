@@ -1,8 +1,8 @@
 /* Dashboard: susunan ringkasan, grafik, kalender, booking, dan status lapangan. */
-.dashboard-grid {
+.admin-app .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 18px;
+    gap: 12px;
     align-items: stretch;
 }
 .dashboard-grid > .box,
@@ -10,10 +10,11 @@
     min-width: 0;
     margin: 0;
 }
-.dashboard-stats {
+.admin-app .dashboard-stats {
     grid-column: span 5;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
+    gap: 12px;
+    align-content: stretch;
 }
 .dashboard-chart {
     grid-column: span 7;
@@ -43,12 +44,12 @@
     display: grid;
     grid-template-columns: 32px 1fr 32px;
     align-items: center;
-    gap: 6px;
-    margin: -2px 0 12px;
+    gap: 8px;
+    margin: 0 0 14px;
     text-align: center;
 }
 .calendar-month strong {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     text-transform: capitalize;
 }
 .calendar-month button {
@@ -107,8 +108,9 @@
 
 /* Penyesuaian dashboard untuk tablet dan ponsel. */
 @media (max-width: 1100px) {
-    .dashboard-grid {
+    .admin-app .dashboard-grid {
         grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
     }
     .dashboard-stats,
     .dashboard-chart {

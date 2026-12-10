@@ -75,7 +75,8 @@ const initAdminDashboard = (root = document) => {
     monthLabel.textContent = date.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
     daysArea.setAttribute('aria-label', `Tanggal bulan ${monthLabel.textContent}`);
 
-    for (let index = 0; index < date.getDay(); index++) {
+    const firstWeekdayOffset = (date.getDay() + 6) % 7;
+    for (let index = 0; index < firstWeekdayOffset; index++) {
       const empty = document.createElement('span');
       empty.className = 'calendar-empty';
       empty.setAttribute('aria-hidden', 'true');

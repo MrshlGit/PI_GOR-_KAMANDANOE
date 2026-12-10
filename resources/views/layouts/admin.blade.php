@@ -8,6 +8,7 @@
     {{-- Gaya bersama untuk navigasi, layout, tabel, tombol, dan modal admin. --}}
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/admin-neo.css') }}">
     {{-- Interaksi bersama yang dipakai semua menu admin. --}}
     <script src="{{ asset('js/admin.js') }}" defer></script>
 </head>
@@ -34,12 +35,6 @@
         || request()->routeIs('admin.lapangan.*');
     $menu = [
         [
-            'Dashboard',
-            'grid',
-            route('admin.dashboard'),
-            request()->routeIs('admin.dashboard'),
-        ],
-        [
             'Laporan Keuangan',
             'cash',
             route('admin.laporan-keuangan.index'),
@@ -62,12 +57,12 @@
 
 <div class="shell">
     <aside class="sb" id="sb">
-        <div class="brand">
-            <span class="logo">G</span>
-            <span>GOR<br>KAMANDANOE</span>
-        </div>
+        <a href="{{ route('admin.dashboard') }}" class="brand">GOR <span>Kamandanoe</span></a>
 
         <nav class="menu">
+            <a href="{{ route('admin.dashboard') }}" @class(['on' => request()->routeIs('admin.dashboard')])>
+                <svg class="ic"><use href="#i-grid"/></svg> Dashboard
+            </a>
             <details class="admin-menu-dropdown"@if ($pemesananAktif) open @endif>
                 <summary @class(['on' => $pemesananAktif])>
                     <svg class="ic"><use href="#i-cart"/></svg>
@@ -77,7 +72,6 @@
                     </svg>
                 </summary>
                 <div class="admin-menu-sub">
-                    <a href="{{ route('admin.pemesanan.dashboard') }}" @class(['on' => request()->routeIs('admin.pemesanan.dashboard')])>Ringkasan</a>
                     <a href="{{ route('admin.lapangan.index') }}" @class(['on' => request()->routeIs('admin.lapangan.*')])>Lapangan</a>
                     <a href="{{ route('admin.pemesanan.katalog.index', 'makanan') }}" @class(['on' => request()->routeIs('admin.pemesanan.katalog.index') && request()->route('kategori') === 'makanan'])>Konsumsi</a>
                     <a href="{{ route('admin.pemesanan.katalog.index', 'alat') }}" @class(['on' => request()->routeIs('admin.pemesanan.katalog.index') && request()->route('kategori') === 'alat'])>Alat</a>
@@ -95,7 +89,10 @@
             <div><b>{{ auth()->user()->username }}</b><small>Administrator</small></div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="out">Logout</button>
+                <button class="out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg>
+                    Logout
+                </button>
             </form>
         </div>
     </aside>

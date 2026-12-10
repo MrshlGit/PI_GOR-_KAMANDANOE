@@ -13,11 +13,11 @@
         </div>
     </div>
 
-    {{-- Filter periode dan grafik pendapatan per lapangan. --}}
+    {{-- Filter periode dan grafik penjualan lapangan, makanan, dan alat. --}}
     <section class="box finance-chart" aria-labelledby="finance-chart-title">
         <div class="box-h">
             <div>
-                <h2 id="finance-chart-title">Grafik Nilai Pemesanan Lapangan</h2>
+                <h2 id="finance-chart-title">Grafik Penjualan</h2>
             </div>
             <form method="GET" action="{{ route('admin.laporan-keuangan.index') }}" class="finance-period-form">
                 <label for="periode">Tampilkan</label>
@@ -73,6 +73,62 @@
             <div id="finance-donut" class="finance-donut-layout" data-chart='@json($kategoriPenjualan)'>
                 <div class="finance-donut" role="img" aria-label="Komposisi penjualan"></div>
                 <ul class="finance-donut-legend"></ul>
+            </div>
+        </section>
+
+        <section class="box finance-top-items" aria-labelledby="top-food-title">
+            <div class="box-h">
+                <h2 id="top-food-title">Top 5 Makanan Terlaris</h2>
+            </div>
+            <div class="scroll">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>PERINGKAT</th>
+                            <th>MAKANAN</th>
+                            <th class="kanan">JUMLAH DIPESAN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($topMakanan as $index => $item)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td><b>{{ $item['nama'] }}</b></td>
+                                <td class="kanan">{{ number_format($item['jumlah'], 0, ',', '.') }} {{ $item['satuan'] }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3">Belum ada makanan terjual.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="box finance-top-items" aria-labelledby="top-equipment-title">
+            <div class="box-h">
+                <h2 id="top-equipment-title">Top 5 Alat Paling Disewa</h2>
+            </div>
+            <div class="scroll">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>PERINGKAT</th>
+                            <th>ALAT</th>
+                            <th class="kanan">JUMLAH DISEWA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($topAlat as $index => $item)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td><b>{{ $item['nama'] }}</b></td>
+                                <td class="kanan">{{ number_format($item['jumlah'], 0, ',', '.') }} {{ $item['satuan'] }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3">Belum ada alat disewa.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </section>
     </div>

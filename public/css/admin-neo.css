@@ -1,0 +1,472 @@
+:root {
+    --neo-line: var(--ink);
+    --neo-radius: 10px;
+    --neo-shadow: 3px 3px 0 var(--ink);
+    --neo-shadow-small: 2px 2px 0 var(--ink);
+}
+
+/* Keep the admin navigation visually aligned with the user sidebar. */
+.admin-app .sb {
+    background: #fff;
+    border-right: 2px solid #fff1e5;
+}
+
+.admin-app .brand {
+    display: block;
+    margin: 0 8px 28px;
+    color: #111;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-decoration: none;
+}
+
+.admin-app .brand span:last-child {
+    color: #f98a2e;
+}
+
+.admin-app .brand span:last-child::first-line {
+    color: #f98a2e;
+}
+
+.admin-app .menu {
+    display: grid;
+    gap: 6px;
+}
+
+.admin-app .menu a,
+.admin-app .menu .admin-menu-dropdown > summary {
+    border: 0;
+    border-radius: 12px;
+    color: #111;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.admin-app .menu a:hover,
+.admin-app .menu .admin-menu-dropdown > summary:hover {
+    background: #fff1e5;
+    transform: translateX(3px);
+}
+
+.admin-app .menu a.on,
+.admin-app .menu .admin-menu-dropdown > summary.on {
+    background: #f98a2e;
+    box-shadow: 0 8px 18px -8px rgba(249, 138, 46, 0.8);
+    color: #fff;
+}
+
+.admin-app .menu .admin-menu-sub a {
+    color: var(--muted);
+}
+
+.admin-app .menu .admin-menu-sub a:hover,
+.admin-app .menu .admin-menu-sub a.on {
+    background: #fff1e5;
+    color: #e97a1d;
+}
+
+.admin-app .av {
+    background: #f98a2e;
+    color: #fff;
+}
+
+.admin-app .out {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    color: #e5342d;
+}
+
+.admin-app .out svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.admin-app .out:hover {
+    background: #fdeceb;
+}
+
+.admin-app {
+    --dashboard-orange-soft: #ffdfbd;
+    --dashboard-rose: #f3b6ae;
+    --dashboard-butter: #f2dda0;
+    --dashboard-neutral: #f7f7f7;
+}
+
+/* Apply the neobrutalist treatment only to feature panels and their cards. */
+.admin-app .admin-page-frame .box {
+    border: 1.5px solid var(--neo-line);
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow);
+}
+
+.admin-app .admin-page-frame .admin-tn-card,
+.admin-app .admin-page-frame .feedback-card,
+.admin-app .admin-page-frame .court-card,
+.admin-app .admin-page-frame .catalog-card,
+.admin-app .admin-page-frame .finance-insights > .box {
+    border: 1.5px solid var(--neo-line);
+    border-radius: 8px;
+    box-shadow: var(--neo-shadow-small);
+}
+
+.admin-app .admin-page-frame .stat,
+.admin-app .admin-page-frame .feedback-card,
+.admin-app .admin-page-frame .court-card {
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out;
+}
+
+.admin-app .admin-page-frame .stat:hover,
+.admin-app .admin-page-frame .feedback-card:hover,
+.admin-app .admin-page-frame .court-card:hover {
+    box-shadow: var(--neo-shadow);
+    transform: translate(-1px, -1px);
+}
+
+.admin-app .dashboard-grid > .box {
+    background: #fff3e3;
+}
+
+.admin-app .feedback-panel {
+    background: var(--dashboard-neutral);
+}
+
+.admin-app .feedback-panel .feedback-view-all {
+    border-color: var(--ink);
+    background: var(--dashboard-neutral);
+    color: var(--ink);
+}
+
+.admin-app .feedback-panel .feedback-view-all:hover {
+    background: #e9e9e9;
+}
+
+.admin-app .dashboard-grid > .dashboard-calendar {
+    background: #ffe2c2;
+}
+
+.admin-app .dashboard-stats .stat:nth-child(n) {
+    background: var(--dashboard-orange-soft);
+    color: var(--ink);
+}
+
+.admin-app .dashboard-stats .stat:nth-child(4n + 2) {
+    background: var(--dashboard-rose);
+}
+
+.admin-app .dashboard-stats .stat:nth-child(4n) {
+    background: var(--dashboard-butter);
+}
+
+.admin-app .dashboard-stats .stat:nth-child(n) .ico {
+    background: #f98a2e;
+    color: #fff;
+}
+
+.admin-app .dashboard-stats .stat:nth-child(4n + 3) {
+    background: #f98a2e;
+}
+
+.admin-app .dashboard-stats .stat:nth-child(4n + 3) .ico {
+    background: rgba(27, 23, 20, 0.12);
+    color: var(--ink);
+}
+
+.admin-app .dashboard-grid > .dashboard-chart {
+    background: var(--dashboard-neutral);
+}
+
+.admin-app .dashboard-grid > .dashboard-bookings {
+    background: var(--dashboard-neutral);
+}
+
+.admin-app .dashboard-grid > .dashboard-courts {
+    background: var(--dashboard-neutral);
+}
+
+.admin-app .dashboard-grid > .box > .box-h,
+.admin-app .feedback-panel > .box-h {
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--ink);
+}
+
+.admin-app .dashboard-calendar .calendar-month {
+    grid-template-columns: 28px 1fr 28px;
+    gap: 8px;
+    margin: 0 0 14px;
+}
+
+.admin-app .dashboard-calendar .calendar-month strong {
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.admin-app .dashboard-calendar .calendar-month button {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+    font-size: 1.2rem;
+}
+
+.admin-app .dashboard-calendar .calendar-month button:hover {
+    background: #ffd9bb;
+    box-shadow: none;
+    transform: none;
+}
+
+.admin-app .dashboard-calendar .calendar-weekdays {
+    margin-bottom: 8px;
+    color: #6a5a4d;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.admin-app .dashboard-calendar .calendar-days {
+    gap: 4px;
+}
+
+.admin-app .dashboard-calendar .calendar-day,
+.admin-app .dashboard-calendar .calendar-empty {
+    border: 1px solid transparent;
+    border-radius: 50%;
+}
+
+.admin-app .dashboard-calendar .calendar-day {
+    color: var(--ink);
+    font-size: 0.72rem;
+}
+
+.admin-app .dashboard-calendar .calendar-day:hover {
+    border-color: var(--ink);
+    background: #ffc98f;
+}
+
+.admin-app .dashboard-calendar .calendar-day.hari-ini {
+    border: 1.5px solid var(--ink);
+    background: #f98a2e;
+    box-shadow: 2px 2px 0 var(--ink);
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.admin-app .dashboard-courts .fl li {
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: var(--neo-shadow-small);
+}
+
+.admin-app .admin-page-frame .finance-chart,
+.admin-app .admin-page-frame .finance-insights > .box {
+    background: var(--dashboard-neutral);
+}
+
+.admin-app .admin-page-frame .schedule-box,
+.admin-app .admin-page-frame .courts-box,
+.admin-app .admin-page-frame .offline-box,
+.admin-app .admin-page-frame .booking-list {
+    background: var(--dashboard-neutral);
+}
+
+.admin-app .admin-page-frame .schedule-scroll,
+.admin-app .admin-page-frame .booking-list .scroll {
+    border: 1px solid #d5dad7;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(17, 17, 17, 0.06);
+}
+
+.admin-app .admin-page-frame .schedule-table {
+    color: var(--ink);
+}
+
+.admin-app .admin-page-frame .schedule-table th,
+.admin-app .admin-page-frame .schedule-table td {
+    border-right: 1px solid #e1e4e2;
+    border-bottom: 1px solid #e1e4e2;
+}
+
+.admin-app .admin-page-frame .schedule-table thead th,
+.admin-app .admin-page-frame .schedule-table .court-heading {
+    background: #f0f1f0;
+    color: #414944;
+}
+
+.admin-app .admin-page-frame .schedule-table .court-name,
+.admin-app .admin-page-frame .schedule-table td {
+    background: #fff;
+}
+
+.admin-app .admin-page-frame .hour-pill {
+    border: 1px solid #d5dad7;
+    border-radius: 6px;
+    background: #f7f7f7;
+    color: #414944;
+}
+
+.admin-app .admin-page-frame .slot {
+    border: 1px solid #d5dad7;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.08);
+}
+
+.admin-app .admin-page-frame .slot-available,
+.admin-app .admin-page-frame .slot-available:hover {
+    background: #f7f7f7;
+    color: var(--ink);
+}
+
+.admin-app .admin-page-frame .slot-pending,
+.admin-app .admin-page-frame .slot-pending:hover {
+    border-color: #e4c778;
+    background: #f2dda0;
+    color: #584a22;
+}
+
+.admin-app .admin-page-frame .slot-booked,
+.admin-app .admin-page-frame .slot-booked:hover {
+    border-color: #e97a1d;
+    background: #f98a2e;
+    color: #fff;
+}
+
+.admin-app .admin-page-frame .schedule-legend .legend-dot {
+    border-color: #cbd1ce;
+    border-radius: 50%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table {
+    min-width: 1320px;
+    table-layout: fixed;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th {
+    border-right: 1px solid #e1e4e2;
+    border-bottom: 1px solid #d5dad7;
+    border-radius: 0;
+    background: #f0f1f0;
+    color: #414944;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table td {
+    border-right: 1px solid #eceeed;
+    border-bottom: 1px solid #e1e4e2;
+    background: #fff;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:first-child {
+    width: 12%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:nth-child(2) {
+    width: 13%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:nth-child(3) {
+    width: 10%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:nth-child(4) {
+    width: 13%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:nth-child(5) {
+    width: 10%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:nth-child(6) {
+    width: 13%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:nth-child(7) {
+    width: 14%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table th:nth-child(8) {
+    width: 15%;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-actions {
+    text-align: right;
+    vertical-align: middle;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-action-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-actions form {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-action-group form + form {
+    margin-top: 0;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-actions .btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px;
+    border: 1px solid #d1d5d2;
+    border-radius: 7px;
+    box-shadow: none;
+    font-size: 0.64rem;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+.admin-app .admin-page-frame .booking-list .booking-table tbody tr:hover td {
+    background: #f1f1f1;
+}
+
+.admin-app .admin-catalog-page .catalog-card {
+    border: 1px solid #d5dad7;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(17, 17, 17, 0.06);
+}
+
+@media (max-width: 1023px) {
+    .admin-app .sb {
+        border-right: 0;
+        border-bottom: 2px solid #fff1e5;
+    }
+
+    .admin-app .brand {
+        margin: 0;
+    }
+
+    .admin-app .menu {
+        grid-auto-flow: column;
+        grid-auto-columns: max-content;
+        grid-template-rows: auto;
+        overflow-x: auto;
+    }
+
+    .admin-app .menu a,
+    .admin-app .menu .admin-menu-dropdown > summary {
+        font-size: 0.78rem;
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-app .brand span:last-child {
+        font-size: 0.74rem;
+    }
+
+    .admin-app .menu a,
+    .admin-app .menu .admin-menu-dropdown > summary {
+        font-size: 0.74rem;
+    }
+}

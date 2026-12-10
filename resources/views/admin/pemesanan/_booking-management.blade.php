@@ -164,18 +164,20 @@
                         </td>
                         <td class="booking-actions">
                             @if (in_array($status, ['menunggu', 'menunggu_verifikasi'], true))
-                                <form method="POST" action="{{ route('admin.lapangan.booking-status', $booking) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="tanggal" value="{{ $booking->tgl_main->toDateString() }}">
-                                    <button class="btn confirm-btn" type="submit" name="status_booking" value="dikonfirmasi">{{ $status === 'menunggu_verifikasi' || strtolower((string) $bukti?->status_pembayaran) === 'pending' ? 'Verifikasi pembayaran' : 'Konfirmasi' }}</button>
-                                </form>
-                                <form method="POST" action="{{ route('admin.lapangan.booking-status', $booking) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="tanggal" value="{{ $booking->tgl_main->toDateString() }}">
-                                    <button class="btn bahaya" type="submit" name="status_booking" value="batal">Batalkan</button>
-                                </form>
+                                <div class="booking-action-group">
+                                    <form method="POST" action="{{ route('admin.lapangan.booking-status', $booking) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="tanggal" value="{{ $booking->tgl_main->toDateString() }}">
+                                        <button class="btn confirm-btn" type="submit" name="status_booking" value="dikonfirmasi">{{ $status === 'menunggu_verifikasi' || strtolower((string) $bukti?->status_pembayaran) === 'pending' ? 'Verifikasi pembayaran' : 'Konfirmasi' }}</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.lapangan.booking-status', $booking) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="tanggal" value="{{ $booking->tgl_main->toDateString() }}">
+                                        <button class="btn bahaya" type="submit" name="status_booking" value="batal">Batalkan</button>
+                                    </form>
+                                </div>
                             @else
                                 <span class="muted">—</span>
                             @endif

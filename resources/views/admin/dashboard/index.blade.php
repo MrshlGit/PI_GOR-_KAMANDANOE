@@ -53,18 +53,15 @@
             <div class="chart" id="grafik-area"></div>
         </section>
 
-        <section class="box dashboard-calendar" id="admin-calendar" aria-labelledby="calendar-title">
-            <div class="box-h">
-                <h2 id="calendar-title">Kalender</h2>
-            </div>
+        <section class="box dashboard-calendar" id="admin-calendar" aria-label="Kalender">
             <div class="calendar-month">
                 <button type="button" data-calendar-prev aria-label="Bulan sebelumnya">‹</button>
                 <strong data-calendar-month aria-live="polite"></strong>
                 <button type="button" data-calendar-next aria-label="Bulan berikutnya">›</button>
             </div>
             <div class="calendar-weekdays" aria-hidden="true">
-                <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span>
-                <span>Kam</span><span>Jum</span><span>Sab</span>
+                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span>
+                <span>Jum</span><span>Sab</span><span>Min</span>
             </div>
             <div class="calendar-days" data-calendar-days role="group"></div>
         </section>

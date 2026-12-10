@@ -140,26 +140,24 @@ class AdminLaporanKeuanganTest extends TestCase
             'updated_at' => now(),
         ]);
         DB::table('detail_items')->insert([
-            [
-                'id_pesanan' => $orderId,
-                'id_makanan' => $makananId,
-                'nama_item' => 'Air Mineral',
-                'jumlah' => 1,
-                'harga_satuan' => 10000,
-                'subtotal' => 10000,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'id_pesanan' => $orderId,
-                'id_alat' => $alatId,
-                'nama_item' => 'Raket',
-                'jumlah' => 1,
-                'harga_satuan' => 20000,
-                'subtotal' => 20000,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
+            'id_pesanan' => $orderId,
+            'id_makanan' => $makananId,
+            'nama_item' => 'Air Mineral',
+            'jumlah' => 1,
+            'harga_satuan' => 10000,
+            'subtotal' => 10000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('detail_items')->insert([
+            'id_pesanan' => $orderId,
+            'id_alat' => $alatId,
+            'nama_item' => 'Raket',
+            'jumlah' => 1,
+            'harga_satuan' => 20000,
+            'subtotal' => 20000,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $filename = 'finance-proof-'.uniqid().'.png';
@@ -192,13 +190,16 @@ class AdminLaporanKeuanganTest extends TestCase
             ->assertViewIs('admin.laporan-keuangan.index')
             ->assertSeeInOrder([
                 'Dashboard',
+                'Pemesanan',
                 'Laporan Keuangan',
-                'Manajemen Pemesanan',
-                'Manajemen Lapangan',
             ])
-            ->assertSee('Grafik Nilai Pemesanan Lapangan')
+            ->assertSee('Grafik Penjualan')
             ->assertSee('Top 5 Akun')
             ->assertSee('finance-customer')
+            ->assertSee('Top 5 Makanan Terlaris')
+            ->assertSee('Air Mineral')
+            ->assertSee('Top 5 Alat Paling Disewa')
+            ->assertSee('Raket')
             ->assertSee('Pemesanan Konsumsi')
             ->assertSee('Penyewaan Alat')
             ->assertSee('href="'.route('admin.laporan-keuangan.index').'"', false)
@@ -210,9 +211,25 @@ class AdminLaporanKeuanganTest extends TestCase
             ->assertDontSee('Rp 260.000');
         $report->assertViewHas('grafik', function (array $grafik): bool {
             $valuesToday = $grafik['periods'][count($grafik['periods']) - 1]['values'];
+            $seriesNames = array_column($grafik['series'], 'nama');
 
-            return $valuesToday === [180000.0];
+            return $valuesToday === [180000.0, 10000.0, 20000.0]
+                && $seriesNames === [
+                    'Lapangan 1',
+                    'Pemesanan Makanan',
+                    'Penyewaan Alat',
+                ];
         });
+        $report->assertViewHas('topMakanan', fn (array $items): bool => $items === [[
+            'nama' => 'Air Mineral',
+            'jumlah' => 1,
+            'satuan' => 'botol',
+        ]]);
+        $report->assertViewHas('topAlat', fn (array $items): bool => $items === [[
+            'nama' => 'Raket',
+            'jumlah' => 1,
+            'satuan' => 'buah',
+        ]]);
 
         $this->actingAs($admin)
             ->get(route('admin.laporan-keuangan.index', ['periode' => 'bulan']))
@@ -233,6 +250,53 @@ class AdminLaporanKeuanganTest extends TestCase
             ->get(route('admin.laporan-keuangan.bukti', 'PAYMENT-PAID'))
             ->assertOk()
             ->assertHeader('content-type', 'image/png');
+    }
+
+    public function test_confirmed_equipment_orders_are_included_in_financial_analysis(): void
+    {
+        $admin = $this->createUser('finance-admin-confirmed', 'admin');
+        $customer = $this->createUser('finance-customer-confirmed', 'user');
+        $alatId = DB::table('alats')->insertGetId([
+            'nama' => 'Raket Terkonfirmasi',
+            'harga_sewa' => 12000,
+            'stok' => 4,
+            'satuan' => 'sesi',
+            'aktif' => true,
+        ]);
+        $orderId = DB::table('pesanans')->insertGetId([
+            'id_user' => $customer->id,
+            'status' => 'dikonfirmasi',
+            'status_pembayaran' => 'pending',
+            'subtotal' => 12000,
+            'total' => 12000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], 'id_pesanan');
+        DB::table('detail_items')->insert([
+            'id_pesanan' => $orderId,
+            'id_alat' => $alatId,
+            'nama_item' => 'Raket Terkonfirmasi',
+            'jumlah' => 1,
+            'harga_satuan' => 12000,
+            'subtotal' => 12000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.laporan-keuangan.index'))
+            ->assertOk()
+            ->assertViewHas('grafik', function (array $grafik): bool {
+                $valuesToday = $grafik['periods'][count($grafik['periods']) - 1]['values'];
+
+                return $valuesToday === [0.0, 12000.0];
+            })
+            ->assertViewHas('kategoriPenjualan', fn (array $kategori): bool => $kategori[2]['jumlah'] === 12000.0)
+            ->assertViewHas('topAlat', fn (array $items): bool => $items === [[
+                'nama' => 'Raket Terkonfirmasi',
+                'jumlah' => 1,
+                'satuan' => 'sesi',
+            ]]);
     }
 
     public function test_payment_upload_creates_the_booking_detail_reference_used_by_reports(): void

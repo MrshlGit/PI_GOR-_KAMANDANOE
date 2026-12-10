@@ -72,7 +72,7 @@ class AdminLapanganTest extends TestCase
             ->assertViewIs('admin.lapangan.index')
             ->assertSee('Dashboard')
             ->assertSee('Pemesanan')
-            ->assertSee(route('admin.pemesanan.dashboard'))
+            ->assertDontSee(route('admin.pemesanan.dashboard'))
             ->assertSee('admin-menu-dropdown" open', false)
             ->assertSee(route('admin.pemesanan.katalog.index', 'makanan'), false)
             ->assertSee(route('admin.pemesanan.katalog.index', 'alat'), false)
@@ -83,10 +83,17 @@ class AdminLapanganTest extends TestCase
             ->assertSee(route('admin.turnamen.index'))
             ->assertSee('Manajemen Turnamen')
             ->assertSee('Manajemen Lapangan')
+            ->assertSeeInOrder([
+                'Jadwal Lapangan',
+                'Status & Konfigurasi Lapangan',
+                'Input Pemesanan Offline',
+                'Daftar Pemesanan Lapangan',
+            ])
             ->assertSee('Daftar Pemesanan Lapangan')
             ->assertSee('BOOKING-1')
             ->assertSee('Sedang dibooking oleh')
             ->assertSee('Apakah kamu menyetujuinya?')
+            ->assertSee('booking-action-group', false)
             ->assertSee('data-status="pending"', false)
             ->assertSee('data-pemesan="Admin"', false)
             ->assertSee('colspan="2"', false)
@@ -154,6 +161,12 @@ class AdminLapanganTest extends TestCase
             ->assertSee('data-status="pending"', false)
             ->assertSee('data-pemesan="Pemain Online"', false)
             ->assertSee('data-pesan="Sedang dibooking oleh"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.pemesanan.index'))
+            ->assertOk()
+            ->assertSee('Pemain Online')
+            ->assertSee('Lapangan A');
     }
 
     public function test_admin_can_confirm_a_pending_booking_from_the_schedule(): void

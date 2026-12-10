@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\BookingFilterRequest;
 use App\Http\Requests\Admin\ScheduleFilterRequest;
 use App\Http\Requests\Admin\StoreLapanganRequest;
 use App\Http\Requests\Admin\UpdateLapanganRequest;
@@ -10,17 +11,39 @@ use App\Http\Requests\Admin\UpdateScheduleBookingStatusRequest;
 use App\Models\Admin\Booking;
 use App\Models\Admin\Lapangan;
 use App\Services\Admin\BookingManagementService;
+use App\Services\Admin\BookingPaymentProofService;
 use App\Services\BookingPaymentVerificationService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class LapanganController extends Controller
 {
-    public function index(ScheduleFilterRequest $request): View
-    {
+    public function index(
+        ScheduleFilterRequest $request,
+        BookingFilterRequest $bookingFilter,
+        BookingPaymentProofService $paymentProofs
+    ): View {
         $tanggal = $request->validated()['tanggal'] ?? today()->toDateString();
+        $filter = $bookingFilter->validated();
+        unset($filter['tab']);
 
         $lapangans = Lapangan::orderBy('id_lapangan')->get();
+        $bookingQuery = Booking::daftarAdmin($filter);
+        if (Schema::hasColumn('booking', 'created_at')) {
+            $bookingQuery->orderByDesc('booking.created_at');
+        } else {
+            $bookingQuery->orderByDesc('tgl_main')->orderByDesc('jam_mulai');
+        }
+        $bookings = $bookingQuery
+            ->orderByDesc('id_booking')
+            ->paginate(10)
+            ->withQueryString();
+        $paymentProofs->attachTo($bookings);
+
+        $statusList = Booking::STATUS;
+        array_splice($statusList, 1, 0, ['menunggu_verifikasi']);
+
         $jam = range(8, 22);
         $jadwal = Lapangan::jadwalUntukTanggal($tanggal, $jam);
         $slotRows = [];
@@ -32,12 +55,15 @@ class LapanganController extends Controller
             );
         }
 
-        return view('admin.manajemen-lapangan.index', compact(
+        return view('admin.lapangan.index', compact(
             'tanggal',
             'jam',
             'jadwal',
             'slotRows',
-            'lapangans'
+            'lapangans',
+            'bookings',
+            'filter',
+            'statusList'
         ));
     }
 

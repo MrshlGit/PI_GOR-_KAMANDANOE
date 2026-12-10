@@ -3,6 +3,7 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/admin-lapangan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-pemesanan.css') }}">
 @endpush
 
 @section('content')
@@ -95,6 +96,8 @@
             </table>
         </div>
     </section>
+
+    @include('admin.pemesanan._booking-management')
 
     {{-- Kartu lapangan, status, dan pengaturan lapangan. --}}
     <section class="box courts-box">
@@ -316,3 +319,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/admin-pemesanan.js') }}" defer></script>
+@endpush

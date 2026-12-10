@@ -1,11 +1,3 @@
-@extends('layouts.admin')
-@section('title', 'Pemesanan '.$judulKategori)
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/admin-pemesanan-katalog.css') }}">
-@endpush
-
-@section('content')
     <div class="top">
         <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <div class="judul">
@@ -125,4 +117,92 @@
             <div class="catalog-pagination">{{ $items->links() }}</div>
         @endif
     </section>
-@endsection
+
+    <section class="box order-log-list">
+        <div class="box-h">
+            <div>
+                <h2>Daftar Pesanan {{ $judulKategori }}</h2>
+                <p>Pesanan user yang tercatat dari katalog {{ strtolower($judulKategori) }}.</p>
+            </div>
+        </div>
+        <div class="scroll">
+            <table class="tbl order-log-table">
+                <thead>
+                    <tr>
+                        <th>KODE</th>
+                        <th>PEMESAN</th>
+                        <th>ITEM</th>
+                        <th>TOTAL</th>
+                        <th>STATUS PESANAN</th>
+                        <th>PEMBAYARAN</th>
+                        <th class="kanan">AKSI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($orders as $order)
+                        @php
+                            $lines = $orderItems->get($order->id_pesanan, collect());
+                            $payment = $lines->first();
+                            $status = strtolower((string) $order->status);
+                            $statusClass = match ($status) {
+                                'menunggu' => 'wait',
+                                'dikonfirmasi', 'selesai' => 'ok',
+                                'batal', 'dibatalkan', 'cancelled' => 'busy',
+                                default => '',
+                            };
+                            $paymentStatus = strtolower((string) ($payment?->payment_status ?? $order->status_pembayaran));
+                            $hasPaymentProof = (bool) $payment?->id_pembayaran;
+                            $paymentVerified = in_array($paymentStatus, ['terverifikasi', 'lunas', 'paid', 'success', 'berhasil'], true);
+                        @endphp
+                        <tr>
+                            <td>
+                                <span class="booking-code">#{{ $order->id_pesanan }}</span>
+                                <small>{{ $order->created_at ? \Carbon\Carbon::parse($order->created_at)->format('d M Y H:i') : '-' }}</small>
+                            </td>
+                            <td>{{ $order->nama_pemesan ?? 'User #'.$order->id_user }}</td>
+                            <td>
+                                @foreach ($lines as $line)
+                                    <div>{{ $line->nama_item }} × {{ $line->jumlah }}</div>
+                                    <small>Rp {{ number_format((float) $line->subtotal, 0, ',', '.') }}</small>
+                                @endforeach
+                            </td>
+                            <td>Rp {{ number_format((float) $order->total, 0, ',', '.') }}</td>
+                            <td><span class="pill {{ $statusClass }}">{{ ucfirst($order->status) }}</span></td>
+                            <td>
+                                <span class="pill {{ $paymentVerified ? 'ok' : 'wait' }}">
+                                    {{ $paymentVerified ? 'Terverifikasi' : ($hasPaymentProof ? 'Menunggu verifikasi' : 'Belum dibayar') }}
+                                </span>
+                                @if ($payment?->bukti_transfer && $payment?->id_pembayaran)
+                                    <a class="order-proof-link" href="{{ route('admin.laporan-keuangan.bukti', $payment->id_pembayaran) }}" target="_blank" rel="noopener">Lihat bukti</a>
+                                @endif
+                            </td>
+                            <td class="order-log-actions">
+                                @if ($kategori === 'alat' && $status === 'menunggu')
+                                    <form method="POST" action="{{ route('admin.pemesanan.order-status', $order->id_pesanan) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="kembali_ke_katalog" value="{{ $kategori }}">
+                                        <input type="hidden" name="status" value="dikonfirmasi">
+                                        <button class="btn kuning" type="submit">Konfirmasi</button>
+                                    </form>
+                                @elseif ($kategori === 'makanan' && $payment?->id_pembayaran && $paymentStatus === 'pending')
+                                    <form method="POST" action="{{ route('admin.pemesanan.order-payment', $payment->id_pembayaran) }}">
+                                        @csrf
+                                        <input type="hidden" name="kembali_ke_katalog" value="{{ $kategori }}">
+                                        <button class="btn kuning" type="submit">Verifikasi pembayaran</button>
+                                    </form>
+                                @else
+                                    <span class="muted">—</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td class="empty-bookings" colspan="7">Belum ada pesanan {{ strtolower($judulKategori) }} dari user.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if ($orders->hasPages())
+            <div class="booking-pagination">{{ $orders->links() }}</div>
+        @endif
+    </section>

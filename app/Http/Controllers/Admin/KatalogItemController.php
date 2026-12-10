@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Alat;
-use App\Models\Makanan;
+use App\Models\Admin\Alat;
+use App\Models\Admin\Konsumsi;
+use App\Models\Admin\Pemesanan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,10 +16,13 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-class KatalogPemesananController extends Controller
+abstract class KatalogItemController extends Controller
 {
-    public function index(Request $request, string $kategori): View
+    abstract protected function kategori(): string;
+
+    public function index(Request $request): View
     {
+        $kategori = $this->kategori();
         $model = $this->model($kategori);
         $search = trim((string) $request->query('q', ''));
 
@@ -27,17 +31,23 @@ class KatalogPemesananController extends Controller
             ->orderBy('nama')
             ->paginate(12)
             ->withQueryString();
+        $orders = Pemesanan::paginateForCategory($kategori, 'orders_page');
 
-        return view('admin.pemesanan.katalog.index', [
+        $view = $kategori === 'makanan' ? 'admin.konsumsi.index' : 'admin.alat.index';
+
+        return view($view, [
             'kategori' => $kategori,
             'judulKategori' => $kategori === 'makanan' ? 'Makanan' : 'Alat',
             'items' => $items,
+            'orders' => $orders,
+            'orderItems' => Pemesanan::detailsFor($orders, $kategori),
             'search' => $search,
         ]);
     }
 
-    public function store(Request $request, string $kategori): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
+        $kategori = $this->kategori();
         $data = $this->validatedData($request);
         $image = $data['gambar'] ?? null;
         unset($data['gambar']);
@@ -58,8 +68,9 @@ class KatalogPemesananController extends Controller
         return $this->backToCatalog($kategori)->with('sukses', 'Item berhasil ditambahkan.');
     }
 
-    public function update(Request $request, string $kategori, int $id): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $kategori = $this->kategori();
         $item = $this->model($kategori)->newQuery()->findOrFail($id);
         $data = $this->validatedData($request);
         $image = $data['gambar'] ?? null;
@@ -88,8 +99,9 @@ class KatalogPemesananController extends Controller
         return $this->backToCatalog($kategori)->with('sukses', 'Item berhasil diperbarui.');
     }
 
-    public function updateStock(Request $request, string $kategori, int $id): RedirectResponse
+    public function updateStock(Request $request, int $id): RedirectResponse
     {
+        $kategori = $this->kategori();
         $data = $request->validate([
             'aksi' => ['required', 'in:tambah,kurangi'],
             'jumlah' => ['required', 'integer', 'min:1', 'max:1000000'],
@@ -113,8 +125,9 @@ class KatalogPemesananController extends Controller
         return $this->backToCatalog($kategori)->with('sukses', 'Stok berhasil diperbarui.');
     }
 
-    public function destroy(string $kategori, int $id): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
+        $kategori = $this->kategori();
         $item = $this->model($kategori)->newQuery()->findOrFail($id);
         $column = $kategori === 'makanan' ? 'id_makanan' : 'id_alat';
 
@@ -182,10 +195,10 @@ class KatalogPemesananController extends Controller
         }
     }
 
-    private function model(string $kategori): Makanan|Alat
+    private function model(string $kategori): Konsumsi|Alat
     {
         return match ($kategori) {
-            'makanan' => new Makanan(),
+            'makanan' => new Konsumsi(),
             'alat' => new Alat(),
             default => abort(404),
         };

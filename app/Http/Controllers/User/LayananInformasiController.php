@@ -94,7 +94,15 @@ class LayananInformasiController extends Controller
             }
         }
 
+        $terakhir = Booking::with('lapangan')
+    ->where('id_user', $idUser)
+    ->orderByDesc('tgl_main')
+    ->orderByDesc('jam_mulai')
+    ->limit(5)
+    ->get();
+
         return view('layanan_informasi', [
+            'terakhir' => $terakhir,
             'tanggal' => $tanggal,
             'labelTanggal' => $tanggal->copy()
                 ->locale('id')

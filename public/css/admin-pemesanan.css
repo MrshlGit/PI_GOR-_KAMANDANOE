@@ -1,15 +1,8 @@
 .booking-overview {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 16px;
-}
-.booking-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    width: 100%;
-    margin: 0;
-    justify-self: stretch;
 }
 .booking-list {
     min-width: 0;
@@ -281,6 +274,105 @@
     width: 100%;
     grid-column: 2;
 }
+.order-log-alert {
+    margin: 0 0 14px;
+    padding: 11px 14px;
+    border: 1px solid;
+    border-radius: 6px;
+    font-size: 0.78rem;
+}
+.order-log-alert.success {
+    border-color: #9bd6ae;
+    background: #effaf2;
+    color: #176b35;
+}
+.order-log-alert.error {
+    border-color: #e8a7a7;
+    background: #fff3f3;
+    color: #9b2929;
+}
+.order-log-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin: 0 0 20px;
+    padding: 4px 3px 8px;
+}
+.order-log-tabs a {
+    display: inline-flex;
+    min-height: 40px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--ink);
+}
+.order-log-tabs a.is-active {
+    background: var(--kuning);
+}
+.order-log-tabs a span {
+    display: inline-grid;
+    min-width: 22px;
+    height: 22px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.1);
+    font-size: 0.65rem;
+}
+.order-log-list {
+    min-width: 0;
+}
+.order-log-list > .box-h p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 0.72rem;
+}
+.order-log-table {
+    width: 100%;
+    min-width: 900px;
+    table-layout: auto;
+    font-size: 0.74rem;
+}
+.order-log-table th,
+.order-log-table td {
+    padding: 11px 10px;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+}
+.order-log-table td small {
+    display: block;
+    margin-top: 4px;
+}
+.order-log-table td .pill {
+    display: inline-block;
+    white-space: normal;
+}
+.order-log-table th.kanan,
+.order-log-actions {
+    text-align: right;
+}
+.order-log-actions form {
+    display: inline-flex;
+    margin: 2px;
+}
+.order-log-actions .btn {
+    padding: 6px 8px;
+    font-size: 0.66rem;
+}
+.order-proof-link {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--o-d);
+    font-size: 0.67rem;
+    font-weight: 700;
+}
 @media (max-width: 1100px) {
     .booking-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -292,18 +384,7 @@
         justify-content: flex-end;
     }
 }
-@media (max-width: 1100px) {
-    .booking-overview {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
 @media (max-width: 600px) {
-    .booking-stats .box {
-        padding: 12px;
-    }
-    .booking-stats .stat strong {
-        font-size: 1.4rem;
-    }
     .booking-filters {
         grid-template-columns: 1fr;
     }
@@ -325,8 +406,11 @@
     .filter-actions .btn {
         flex: 1;
     }
-    .booking-list,
-    .offline-box {
+    .booking-list {
+        grid-template-columns: 1fr;
+    }
+    .offline-box,
+    .order-log-list {
         padding: 14px;
     }
     .booking-table {

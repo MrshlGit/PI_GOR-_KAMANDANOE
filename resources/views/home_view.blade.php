@@ -59,10 +59,23 @@
 <section id="lapangan" class="wrap section">
     <h2>Pilih lapangan</h2>
     <div class="grid">
-        <div class="card-l"><h3>Lapangan 1</h3><p>Lantai karpet</p><b>Rp 40.000 / jam</b></div>
-        <div class="card-l"><h3>Lapangan 2</h3><p>Lantai karpet</p><b>Rp 40.000 / jam</b></div>
-        <div class="card-l"><h3>Lapangan 3</h3><p>Lantai kayu</p><b>Rp 30.000 / jam</b></div>
-        <div class="card-l"><h3>Lapangan 4</h3><p>Lantai kayu</p><b>Rp 30.000 / jam</b></div>
+        @forelse ($lapangans as $l)
+    @php
+        $gambar = strtolower((string) $l->tipe_lantai) === 'kayu' ? 'lapangankayu.jpg' : 'lapangankarpet.jpg';
+        $aktif  = strtolower((string) $l->status_lapangan) !== 'nonaktif';
+    @endphp
+    <div class="card-l {{ $aktif ? '' : 'off' }}">
+        <img src="{{ asset('img/' . $gambar) }}" alt="{{ $l->nama_lapangan }}" loading="lazy">
+        <div class="card-info">
+            <h3>{{ $l->nama_lapangan ?? 'Lapangan ' . $l->id_lapangan }}</h3>
+            <p>Lantai {{ strtolower((string) $l->tipe_lantai) }}</p>
+            <b>Rp {{ number_format($l->harga_per_jam, 0, ',', '.') }} / jam</b>
+            <span class="card-st {{ $aktif ? 'ok' : 'off' }}">{{ $aktif ? 'Tersedia' : 'Tidak tersedia' }}</span>
+        </div>
+    </div>
+@empty
+    <p>Data lapangan belum tersedia.</p>
+@endforelse
     </div>
 </section>
 
@@ -72,7 +85,7 @@
         <li><b>1</b> Daftar atau masuk</li>
         <li><b>2</b> Cek jadwal kosong</li>
         <li><b>3</b> Pilih lapangan, tanggal, dan jam</li>
-        <li><b>4</b> Bayar via QRIS atau Cash</li>
+        <li><b>4</b> Bayar via QRIS</li>
     </ol>
 </section>
 

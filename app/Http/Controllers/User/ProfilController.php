@@ -13,9 +13,8 @@ class ProfilController extends Controller
     {
         $user = $request->user();
 
-        // query dasar: semua booking milik user yang sedang login
-        $milik = fn () => Booking::where('id_user', $user->id);
-        $status = fn (array $daftar) => $milik()->whereIn(DB::raw('LOWER(status_booking)'), $daftar);
+        $milik = fn() => Booking::where('id_user', $user->id);
+        $status = fn(array $daftar) => $milik()->whereIn(DB::raw('LOWER(status_booking)'), $daftar);
 
         $ringkasan = [
             'total' => $milik()->count(),
@@ -24,17 +23,9 @@ class ProfilController extends Controller
             'belanja' => (float) $status(['lunas', 'selesai'])->sum('total_bayar'),
         ];
 
-        $terakhir = $milik()
-            ->with('lapangan')
-            ->orderByDesc('tgl_main')
-            ->orderByDesc('jam_mulai')
-            ->limit(5)
-            ->get();
-
         return view('profil_view', [
             'user' => $user,
             'ringkasan' => $ringkasan,
-            'terakhir' => $terakhir,
         ]);
     }
 }

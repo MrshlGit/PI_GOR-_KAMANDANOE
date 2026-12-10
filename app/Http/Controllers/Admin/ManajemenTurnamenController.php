@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAdminTurnamenRequest;
 use App\Http\Requests\Admin\TurnamenFilterRequest;
 use App\Http\Requests\Admin\UpdateTurnamenStatusRequest;
-use App\Models\Admin\Turnamen;
+use App\Models\Admin\ManajemenTurnamen as Turnamen;
 use App\Services\TurnamenCreator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-class TurnamenController extends Controller
+class ManajemenTurnamenController extends Controller
 {
     public function index(TurnamenFilterRequest $request): View
     {
@@ -52,7 +52,7 @@ class TurnamenController extends Controller
             });
         }
 
-        return view('admin.turnamen.index', [
+        return view('admin.manajemen-turnamen.index', [
             'turnamen' => $query
                 ->orderByDesc('id_turnamen')
                 ->paginate(12)

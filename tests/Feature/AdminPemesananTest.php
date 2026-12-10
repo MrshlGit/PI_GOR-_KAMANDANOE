@@ -4,10 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\Admin\Booking;
 use App\Models\Admin\Lapangan;
+use App\Models\Alat;
+use App\Models\Makanan;
 use App\Models\User\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -95,6 +99,10 @@ class AdminPemesananTest extends TestCase
             ->get(route('admin.pemesanan.index', ['status' => 'menunggu']))
             ->assertOk()
             ->assertSee('Manajemen Pemesanan')
+            ->assertSee('Sewa Alat')
+            ->assertSee('Pemesanan Makanan')
+            ->assertSee(route('admin.pemesanan.dashboard'))
+            ->assertSee(route('admin.pemesanan.index', ['tab' => 'alat']))
             ->assertSee('BOOKING-1')
             ->assertSee('Konfirmasi')
             ->assertSeeInOrder([
@@ -109,72 +117,61 @@ class AdminPemesananTest extends TestCase
             ]);
     }
 
-    public function test_booking_stats_show_total_pending_today_and_financial_summary(): void
+    public function test_pemesanan_dashboard_summarizes_and_links_all_three_categories(): void
     {
         $customer = User::create([
             'username' => 'Pelanggan',
             'password' => 'password',
             'role' => 'user',
         ]);
-
         Booking::create([
-            'id_booking' => 'BOOKING-PAID',
+            'id_booking' => 'BOOKING-1',
             'id_user' => $customer->id,
             'id_lapangan' => '1',
             'tgl_main' => today()->toDateString(),
             'jam_mulai' => '09:00:00',
             'durasi' => 1,
-            'status_booking' => 'lunas',
-            'total_bayar' => 50000,
-        ]);
-        Booking::create([
-            'id_booking' => 'BOOKING-CANCELLED',
-            'id_user' => $customer->id,
-            'id_lapangan' => '1',
-            'tgl_main' => today()->toDateString(),
-            'jam_mulai' => '10:00:00',
-            'durasi' => 1,
-            'status_booking' => 'batal',
-            'total_bayar' => 50000,
-        ]);
-        Booking::create([
-            'id_booking' => 'BOOKING-WAITING',
-            'id_user' => $customer->id,
-            'id_lapangan' => '1',
-            'tgl_main' => today()->toDateString(),
-            'jam_mulai' => '11:00:00',
-            'durasi' => 1,
             'status_booking' => 'menunggu',
             'total_bayar' => 50000,
         ]);
-        DB::table('pesanans')->insert([
-            'id_user' => $customer->id,
-            'status' => 'selesai',
-            'status_pembayaran' => 'Lunas',
-            'subtotal' => 25000,
-            'total' => 25000,
+        $alat = Alat::create([
+            'nama' => 'Raket',
+            'harga_sewa' => 10000,
+            'stok' => 2,
+            'satuan' => 'sesi',
+            'aktif' => true,
         ]);
+        $makanan = Makanan::create([
+            'nama' => 'Air Mineral',
+            'harga_sewa' => 5000,
+            'stok' => 4,
+            'satuan' => 'botol',
+            'aktif' => true,
+        ]);
+        $this->createItemOrder($customer, $alat->getKey(), null, 'Raket');
+        $this->createItemOrder($customer, null, $makanan->getKey(), 'Air Mineral');
 
-        $response = $this->actingAs($this->admin)
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.dashboard'))
+            ->assertOk()
+            ->assertViewIs('admin.ringkasan.index')
+            ->assertSee('Ringkasan seluruh pemesanan lapangan, konsumsi, dan alat.')
+            ->assertSee('Pemesanan Lapangan')
+            ->assertSee('Pemesanan Konsumsi')
+            ->assertSee('Persewaan Alat')
+            ->assertSee(route('admin.lapangan.index'), false)
+            ->assertSee(route('admin.pemesanan.katalog.index', 'makanan'), false)
+            ->assertSee(route('admin.pemesanan.katalog.index', 'alat'), false);
+    }
+
+    public function test_booking_page_no_longer_renders_the_four_statistic_cards(): void
+    {
+        $this->actingAs($this->admin)
             ->get(route('admin.pemesanan.index'))
             ->assertOk()
-            ->assertSeeInOrder([
-                'Input Pemesanan Offline',
-                'Total Booking',
-                'Menunggu',
-                'Hari Ini',
-                'Pendapatan',
-                'Semua Pemesanan',
-            ]);
-
-        $response->assertViewHas('statistik', fn (array $statistik): bool =>
-            $statistik['total'] === 3
-            && $statistik['menunggu'] === 1
-            && $statistik['hari_ini'] === 3
-            && (float) $statistik['jumlahPendapatan'] === 75000.0
-            && $statistik['jumlahTransaksi'] === 2
-            && $statistik['jumlahPelanggan'] === 1
-        );
+            ->assertSee('Input Pemesanan Offline')
+            ->assertSee('Semua Pemesanan')
+            ->assertDontSee('booking-stats');
     }
 
     public function test_admin_can_create_offline_booking_and_cannot_double_book(): void
@@ -208,6 +205,21 @@ class AdminPemesananTest extends TestCase
         $this->assertDatabaseCount('booking', 1);
     }
 
+    public function test_offline_booking_created_from_lapangan_returns_to_that_page(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.pemesanan.store'), [
+                'redirect_to_lapangan' => 1,
+                'nama_pemesan' => 'Pelanggan Lapangan',
+                'no_hp_pemesan' => '08123456789',
+                'id_lapangan' => '1',
+                'tgl_main' => today()->addDay()->toDateString(),
+                'jam_mulai' => '09:00',
+                'durasi' => 1,
+            ])
+            ->assertRedirect(route('admin.lapangan.index'));
+    }
+
     public function test_admin_can_confirm_a_pending_booking(): void
     {
         $booking = Booking::create([
@@ -229,6 +241,140 @@ class AdminPemesananTest extends TestCase
             'id_booking' => 'BOOKING-2',
             'status_booking' => 'dikonfirmasi',
         ]);
+    }
+
+    public function test_admin_sees_equipment_and_food_orders_in_separate_logs_and_confirms_equipment(): void
+    {
+        $customer = User::create([
+            'username' => 'Pelanggan',
+            'password' => 'password',
+            'role' => 'user',
+        ]);
+        $alat = Alat::create([
+            'nama' => 'Raket Pesanan',
+            'harga_sewa' => 12000,
+            'stok' => 4,
+            'satuan' => 'sesi',
+            'aktif' => true,
+        ]);
+        $makanan = Makanan::create([
+            'nama' => 'Makanan Pesanan',
+            'harga_sewa' => 8000,
+            'stok' => 5,
+            'satuan' => 'porsi',
+            'aktif' => true,
+        ]);
+
+        $alatOrderId = $this->createItemOrder($customer, $alat->getKey(), null, 'Raket Pesanan');
+        $makananOrderId = $this->createItemOrder($customer, null, $makanan->getKey(), 'Makanan Pesanan');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.index', ['tab' => 'alat']))
+            ->assertOk()
+            ->assertSee('Raket Pesanan')
+            ->assertDontSee('Makanan Pesanan')
+            ->assertSee('Konfirmasi');
+
+        $this->actingAs($this->admin)
+            ->patch(route('admin.pemesanan.order-status', $alatOrderId), ['status' => 'dikonfirmasi'])
+            ->assertRedirect(route('admin.pemesanan.index', ['tab' => 'alat']));
+
+        $this->assertDatabaseHas('pesanans', [
+            'id_pesanan' => $alatOrderId,
+            'status' => 'dikonfirmasi',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pemesanan.index', ['tab' => 'makanan']))
+            ->assertOk()
+            ->assertSee('Makanan Pesanan')
+            ->assertDontSee('Raket Pesanan');
+
+        $this->assertDatabaseHas('pesanans', [
+            'id_pesanan' => $makananOrderId,
+            'status' => 'menunggu',
+        ]);
+    }
+
+    public function test_food_order_is_auto_confirmed_only_after_payment_verification(): void
+    {
+        $customer = User::create([
+            'username' => 'Pelanggan Makanan',
+            'password' => 'password',
+            'role' => 'user',
+        ]);
+        $makanan = Makanan::create([
+            'nama' => 'Nasi Pesanan',
+            'harga_sewa' => 15000,
+            'stok' => 5,
+            'satuan' => 'porsi',
+            'aktif' => true,
+        ]);
+        Booking::create([
+            'id_booking' => 'BOOKING-FOOD-PAYMENT',
+            'id_user' => $customer->getKey(),
+            'id_lapangan' => '1',
+            'tgl_main' => today()->toDateString(),
+            'jam_mulai' => '09:00:00',
+            'durasi' => 1,
+            'status_booking' => 'menunggu',
+            'total_bayar' => 50000,
+        ]);
+        $orderId = $this->createItemOrder($customer, null, $makanan->getKey(), 'Nasi Pesanan');
+
+        $proofDirectory = public_path('uploads/bukti_pembayaran');
+        $createdDirectory = false;
+        if (! is_dir($proofDirectory)) {
+            $createdDirectory = mkdir($proofDirectory, 0777, true);
+            $this->assertTrue($createdDirectory);
+        }
+
+        try {
+            $this->actingAs($customer)
+                ->post(route('pembayaran.store'), [
+                    'bukti_bayar' => UploadedFile::fake()->createWithContent(
+                        'bukti-makanan.png',
+                        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=')
+                    ),
+                ])
+                ->assertRedirect('/pembayaran');
+
+            $payment = DB::table('pembayaran')->first();
+            $this->assertNotNull($payment);
+            $this->assertDatabaseHas('detail_items', [
+                'id_pesanan' => $orderId,
+                'id_pembayaran' => $payment->id_pembayaran,
+            ]);
+            $this->assertDatabaseHas('pesanans', [
+                'id_pesanan' => $orderId,
+                'status' => 'menunggu',
+                'status_pembayaran' => 'pending',
+            ]);
+
+            $proofPath = public_path('uploads/bukti_pembayaran/'.$payment->bukti_transfer);
+            $this->assertFileExists($proofPath);
+
+            $this->actingAs($this->admin)
+                ->patch(route('admin.pemesanan.order-payment', $payment->id_pembayaran))
+                ->assertRedirect(route('admin.pemesanan.index', ['tab' => 'makanan']))
+                ->assertSessionHas('sukses');
+
+            $this->assertDatabaseHas('pesanans', [
+                'id_pesanan' => $orderId,
+                'status' => 'dikonfirmasi',
+                'status_pembayaran' => 'Terverifikasi',
+            ]);
+
+            File::delete($proofPath);
+        } finally {
+            if (isset($proofPath) && is_file($proofPath)) {
+                File::delete($proofPath);
+            }
+
+            if ($createdDirectory && array_diff(scandir($proofDirectory), ['.', '..']) === []) {
+                rmdir($proofDirectory);
+            }
+        }
     }
 
     public function test_admin_can_verify_payment_for_booking_waiting_verification(): void
@@ -364,5 +510,30 @@ class AdminPemesananTest extends TestCase
                 rmdir($proofDirectory);
             }
         }
+    }
+
+    private function createItemOrder(User $customer, ?int $alatId, ?int $makananId, string $name): int
+    {
+        $orderId = DB::table('pesanans')->insertGetId([
+            'id_user' => $customer->getKey(),
+            'status' => 'menunggu',
+            'status_pembayaran' => 'pending',
+            'subtotal' => 12000,
+            'total' => 12000,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], 'id_pesanan');
+
+        DB::table('detail_items')->insert([
+            'id_pesanan' => $orderId,
+            'id_alat' => $alatId,
+            'id_makanan' => $makananId,
+            'nama_item' => $name,
+            'jumlah' => 1,
+            'harga_satuan' => 12000,
+            'subtotal' => 12000,
+        ]);
+
+        return $orderId;
     }
 }

@@ -16,12 +16,14 @@ class RegisterController extends Controller
             'noHp'     => ['required', 'regex:/^(\+62|62|0)8[0-9]{8,12}$/'],
             'email'    => 'required|email|unique:user,email',
             'password' => 'required|min:8|confirmed',
+            'setuju'   => 'accepted',
         ], [
             'username.unique'    => 'Username sudah digunakan',
             'noHp.regex'         => 'Format nomor HP tidak valid (contoh: 082299998888)',
             'email.unique'       => 'Email sudah terdaftar',
             'password.min'       => 'Password minimal 8 karakter',
             'password.confirmed' => 'Konfirmasi password tidak sama',
+            'setuju.accepted'    => 'Kamu harus menyetujui ketentuan pengguna',
         ]);
 
         User::create([

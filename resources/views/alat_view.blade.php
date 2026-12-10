@@ -40,14 +40,7 @@
         <div class="alat-page__layout">
             <div class="alat-list">
                 @forelse ($alats as $alat)
-                    <article class="alat-card">
-                        <div class="alat-card__photo">
-                            @if ($alat->gambar)
-                                <img src="{{ asset($alat->gambar) }}" alt="{{ $alat->nama }}" loading="lazy">
-                            @else
-                                <span>Foto belum tersedia</span>
-                            @endif
-                        </div>
+                    <article class="alat-card {{ $alat->gambar ? 'alat-card--with-image' : '' }}">
                         <div class="alat-card__details">
                             <h2>{{ $alat->nama }}</h2>
                             <p>Stok: {{ $alat->stok }} {{ $alat->satuan }}</p>
@@ -57,6 +50,14 @@
                                 <span>/ {{ $alat->satuan }}</span>
                             </p>
                         </div>
+                        @if ($alat->gambar)
+                            <img
+                                class="alat-card__photo alat-card__photo--image"
+                                src="{{ asset($alat->gambar) }}"
+                                alt="Gambar {{ $alat->nama }}"
+                                loading="lazy"
+                            >
+                        @endif
                         <form class="alat-card__actions" method="POST" action="{{ route('alat.add') }}">
                             @csrf
                             <input type="hidden" name="id_alat" value="{{ $alat->id_alat }}">

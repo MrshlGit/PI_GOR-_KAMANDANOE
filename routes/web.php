@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\Admin\AkunController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ManajemenAkunController;
 use App\Http\Controllers\Admin\LapanganController;
 use App\Http\Controllers\Admin\LaporanKeuanganController;
-use App\Http\Controllers\Admin\KatalogPemesananController;
+use App\Http\Controllers\Admin\KatalogController;
+use App\Http\Controllers\Admin\RingkasanController;
 use App\Http\Controllers\Admin\PemesananController;
-use App\Http\Controllers\Admin\SaranKritikController;
-use App\Http\Controllers\Admin\TurnamenController as AdminTurnamenController;
+use App\Http\Controllers\Admin\ManajemenTurnamenController as AdminTurnamenController;
 use App\Http\Controllers\User\BookingController;
 use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\User\LoginController;
@@ -20,6 +20,8 @@ use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\LayananInformasiController;
 use App\Http\Controllers\User\TurnamenController;
 use App\Http\Controllers\User\ProfilController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\User\LupaPasswordController;
 
 // Pembayaran
 use App\Http\Controllers\User\MenungguVerifikasiController;
@@ -27,7 +29,13 @@ use App\Http\Controllers\User\RiwayatPembayaranController;
 use App\Http\Controllers\User\RingkasanTagihanController;
 use App\Http\Controllers\User\DaftarTagihanController; // <-- Tambahkan \User di sini
 
-Route::view('/', 'home_view')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/lupa-password', [LupaPasswordController::class, 'form'])->name('password.request');
+Route::post('/lupa-password', [LupaPasswordController::class, 'kirim'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-password/{token}', [LupaPasswordController::class, 'resetForm'])->name('password.reset');
+Route::post('/reset-password', [LupaPasswordController::class, 'reset'])->name('password.update');
+Route::view('/ketentuan', 'ketentuan_view')->name('ketentuan');
 
 Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
@@ -39,33 +47,39 @@ Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
-        Route::get('/grafik', [AdminController::class, 'grafik'])->name('grafik');
+        Route::get('/', [AdminDashboardController::class, 'dashboard'])->name('dashboard');
+        Route::get('/grafik', [AdminDashboardController::class, 'grafik'])->name('grafik');
 
-        Route::resource('akun', AkunController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('akun', ManajemenAkunController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('lapangan', LapanganController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::patch('/lapangan/pemesanan/{booking}/status', [LapanganController::class, 'updateBookingStatus'])
             ->name('lapangan.booking-status');
+        Route::get('/pemesanan/dashboard', [RingkasanController::class, 'index'])
+            ->name('pemesanan.dashboard');
         Route::get('/pemesanan', [PemesananController::class, 'index'])->name('pemesanan.index');
         Route::post('/pemesanan', [PemesananController::class, 'store'])->name('pemesanan.store');
         Route::patch('/pemesanan/{booking}/status', [PemesananController::class, 'updateStatus'])
             ->name('pemesanan.status');
-        Route::get('/pemesanan/katalog/{kategori}', [KatalogPemesananController::class, 'index'])
+        Route::patch('/pemesanan/pesanan/{pesanan}/status', [PemesananController::class, 'updateItemOrderStatus'])
+            ->name('pemesanan.order-status');
+        Route::patch('/pemesanan/pembayaran/{pembayaran}/verifikasi', [PemesananController::class, 'verifyItemPayment'])
+            ->name('pemesanan.order-payment');
+        Route::get('/pemesanan/katalog/{kategori}', [KatalogController::class, 'index'])
             ->whereIn('kategori', ['makanan', 'alat'])
             ->name('pemesanan.katalog.index');
-        Route::post('/pemesanan/katalog/{kategori}', [KatalogPemesananController::class, 'store'])
+        Route::post('/pemesanan/katalog/{kategori}', [KatalogController::class, 'store'])
             ->whereIn('kategori', ['makanan', 'alat'])
             ->name('pemesanan.katalog.store');
-        Route::patch('/pemesanan/katalog/{kategori}/{id}', [KatalogPemesananController::class, 'update'])
+        Route::patch('/pemesanan/katalog/{kategori}/{id}', [KatalogController::class, 'update'])
             ->whereIn('kategori', ['makanan', 'alat'])
             ->name('pemesanan.katalog.update');
-        Route::patch('/pemesanan/katalog/{kategori}/{id}/stok', [KatalogPemesananController::class, 'updateStock'])
+        Route::patch('/pemesanan/katalog/{kategori}/{id}/stok', [KatalogController::class, 'updateStock'])
             ->whereIn('kategori', ['makanan', 'alat'])
             ->name('pemesanan.katalog.stock');
-        Route::delete('/pemesanan/katalog/{kategori}/{id}', [KatalogPemesananController::class, 'destroy'])
+        Route::delete('/pemesanan/katalog/{kategori}/{id}', [KatalogController::class, 'destroy'])
             ->whereIn('kategori', ['makanan', 'alat'])
             ->name('pemesanan.katalog.destroy');
-        Route::get('/saran-kritik', [SaranKritikController::class, 'index'])
+        Route::get('/saran-kritik', [AdminDashboardController::class, 'saranKritik'])
             ->name('saran-kritik.index');
         Route::get('/turnamen', [AdminTurnamenController::class, 'index'])->name('turnamen.index');
         Route::post('/turnamen', [AdminTurnamenController::class, 'store'])->name('turnamen.store');

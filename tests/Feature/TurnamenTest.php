@@ -121,8 +121,16 @@ class TurnamenTest extends TestCase
         $turnamen = Turnamen::firstOrFail();
 
         $this->actingAs($admin)
+            ->get(route('admin.pemesanan.index', ['tab' => 'turnamen']))
+            ->assertOk()
+            ->assertSee('Pengajuan Turnamen dari User')
+            ->assertSee('Kejuaraan Pemain')
+            ->assertSee('Setujui');
+
+        $this->actingAs($admin)
             ->get(route('admin.turnamen.index'))
             ->assertOk()
+            ->assertViewIs('admin.manajemen-turnamen.index')
             ->assertSee('Kejuaraan Pemain')
             ->assertSee('Setujui');
 

@@ -41,6 +41,13 @@
             <div class="alat-list">
                 @forelse ($alats as $alat)
                     <article class="alat-card">
+                        <div class="alat-card__photo">
+                            @if ($alat->gambar)
+                                <img src="{{ asset($alat->gambar) }}" alt="{{ $alat->nama }}" loading="lazy">
+                            @else
+                                <span>Foto belum tersedia</span>
+                            @endif
+                        </div>
                         <div class="alat-card__details">
                             <h2>{{ $alat->nama }}</h2>
                             <p>Stok: {{ $alat->stok }} {{ $alat->satuan }}</p>

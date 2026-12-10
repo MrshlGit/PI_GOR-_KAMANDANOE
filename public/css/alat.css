@@ -98,6 +98,18 @@
     height: 76px;
 }
 
+.alat-card__photo img {
+    width: 100%;
+    height: 100%;
+    padding: 8px;
+    object-fit: contain;
+}
+
+.alat-card__photo span {
+    color: #738096;
+    font-size: .73rem;
+}
+
 .alat-card__details {
     display: flex;
     min-height: 144px;

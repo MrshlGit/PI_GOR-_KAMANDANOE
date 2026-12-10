@@ -265,7 +265,7 @@
                     </svg>
                 </div>
 
-                <p class="verify-card-note">Cek notifikasi</p>
+                <p class="verify-card-note">Cek di Layanan Informasi</p>
             </div>
         </div>
     </div>

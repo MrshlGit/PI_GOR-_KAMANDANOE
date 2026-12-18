@@ -91,10 +91,8 @@
 }
 
 .admin-app {
-    --dashboard-orange-soft: #ffdfbd;
-    --dashboard-rose: #f3b6ae;
-    --dashboard-butter: #f2dda0;
-    --dashboard-neutral: #f7f7f7;
+    --dashboard-orange-soft: var(--o-l);
+    --dashboard-neutral: #fff;
 }
 
 /* Apply the neobrutalist treatment only to feature panels and their cards. */
@@ -146,7 +144,7 @@
 }
 
 .admin-app .dashboard-grid > .dashboard-calendar {
-    background: #ffe2c2;
+    background: var(--o-l);
 }
 
 .admin-app .dashboard-stats .stat:nth-child(n) {
@@ -155,11 +153,11 @@
 }
 
 .admin-app .dashboard-stats .stat:nth-child(4n + 2) {
-    background: var(--dashboard-rose);
+    background: #fff;
 }
 
 .admin-app .dashboard-stats .stat:nth-child(4n) {
-    background: var(--dashboard-butter);
+    background: var(--dashboard-orange-soft);
 }
 
 .admin-app .dashboard-stats .stat:nth-child(n) .ico {
@@ -252,7 +250,7 @@
 
 .admin-app .dashboard-calendar .calendar-day.hari-ini {
     border: 1.5px solid var(--ink);
-    background: #f98a2e;
+    background: var(--o);
     box-shadow: 2px 2px 0 var(--ink);
     color: var(--ink);
     font-weight: 700;
@@ -469,4 +467,137 @@
     .admin-app .menu .admin-menu-dropdown > summary {
         font-size: 0.74rem;
     }
+}
+
+/* Keep the admin canvas close to the user dashboard, with restrained hard edges. */
+.admin-app .admin-page-frame {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.admin-app .admin-page-frame > .top {
+    display: flex;
+    width: 100%;
+    margin: 0 0 22px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.admin-app .top h1 {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 800;
+}
+
+.admin-app .admin-page-frame .box,
+.admin-app .admin-page-frame .account-table-panel,
+.admin-app .admin-page-frame .admin-tn,
+.admin-app .admin-page-frame .feedback-panel,
+.admin-app .admin-page-frame .schedule-box,
+.admin-app .admin-page-frame .courts-box,
+.admin-app .admin-page-frame .booking-list,
+.admin-app .admin-page-frame .offline-box {
+    border: 1.5px solid var(--ink);
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-small);
+}
+
+.admin-app .admin-page-frame .btn {
+    border: 1.5px solid var(--ink);
+    box-shadow: var(--neo-shadow-small);
+    transition: transform 110ms ease-out, box-shadow 110ms ease-out, background-color 150ms ease;
+}
+
+.admin-app .admin-page-frame .btn:hover:not(:disabled) {
+    box-shadow: var(--neo-shadow);
+    transform: translate(-1px, -1px);
+}
+
+.admin-app .admin-page-frame .btn:active:not(:disabled) {
+    box-shadow: none;
+    transform: translate(2px, 2px);
+}
+
+.admin-app .admin-page-frame .schedule-table thead th,
+.admin-app .admin-page-frame .schedule-table .court-heading,
+.admin-app .admin-page-frame .booking-list .booking-table th {
+    background: var(--o-l);
+    color: var(--o-d);
+}
+
+.admin-app .admin-page-frame .schedule-table th,
+.admin-app .admin-page-frame .schedule-table td,
+.admin-app .admin-page-frame .booking-list .booking-table th,
+.admin-app .admin-page-frame .booking-list .booking-table td {
+    border-color: var(--line);
+}
+
+.admin-app .admin-page-frame .schedule-scroll,
+.admin-app .admin-page-frame .booking-list .scroll {
+    border-color: var(--ink);
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-small);
+}
+
+.admin-app .menu .admin-menu-sub {
+    gap: 5px;
+    margin: 3px 0 7px 18px;
+    padding: 0 0 0 10px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.admin-app .menu .admin-menu-sub a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 110ms ease-out, box-shadow 110ms ease-out;
+}
+
+.admin-app .menu .admin-menu-sub a::before {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: var(--o);
+    content: "";
+}
+
+.admin-app .menu .admin-menu-sub a:hover {
+    border-color: var(--ink);
+    background: var(--o-l);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    transform: translate(-1px, -1px);
+}
+
+.admin-app .menu .admin-menu-sub a.on,
+.admin-app .menu .admin-menu-sub a.on:hover {
+    border-color: var(--ink);
+    background: var(--o);
+    color: #fff;
+    box-shadow: 2px 2px 0 var(--ink);
+    transform: none;
+}
+
+.admin-app .menu .admin-menu-sub a.on::before {
+    border-color: #fff;
+    background: #fff;
 }

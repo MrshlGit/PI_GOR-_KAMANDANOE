@@ -1,13 +1,13 @@
 :root {
     --o: #f98a2e;
-    --o-d: #d96f16;
-    --o-l: #fff0e3;
-    --ink: #1b1714;
-    --ink-border: #e5d8ca;
+    --o-d: #e97a1d;
+    --o-l: #fff1e5;
+    --ink: #111;
+    --ink-border: #eadfd5;
     --canvas: #fff;
     --surface: #fff;
-    --muted: #514b45;
-    --line: #e5d9cf;
+    --muted: #666;
+    --line: #eadfd5;
     --ok-bg: #e6f4ef;
     --ok: #256b53;
     --wait-bg: #fff0df;

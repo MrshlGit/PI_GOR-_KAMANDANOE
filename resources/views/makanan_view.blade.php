@@ -24,7 +24,7 @@
     
     <section class="alat-page" aria-labelledby="alat-title">
         <header class="alat-page__header">
-            <h1 class="alat-page__title" id="alat-title"><span>Sewa</span> Makanan</h1>
+            <h1 class="alat-page__title" id="alat-title"><span>Pesan</span> Makanan</h1>
             <p>Pilih makanan dan minuman untuk menemani permainan Anda.</p>
         </header>
 

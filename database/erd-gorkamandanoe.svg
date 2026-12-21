@@ -1,0 +1,759 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="2307" viewBox="0 0 1840 2307" role="img" aria-labelledby="title desc">
+<title id="title">ER Diagram Database GOR Kamandanoe</title>
+<desc id="desc">Diagram struktur aktual database gorkamandanoe_baru dengan 26 tabel dan 11 foreign key.</desc>
+<rect width="100%" height="100%" fill="#f4f7fb"/>
+<text x="30" y="45" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" fill="#172033">ER DIAGRAM ? DATABASE GOR KAMANDANOE</text>
+<text x="30" y="74" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#56647a">Struktur aktual MySQL ? gorkamandanoe_baru ? dibaca 10 Desember 2026 ? 26 tabel</text>
+<rect x="30" y="110" width="420" height="38" rx="10" fill="#e97824"/>
+<text x="44" y="135" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Akun &amp; turnamen</text>
+<rect x="30" y="162" width="420" height="218" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M39,162 H441 Q450,162 450,171 V208 H30 V171 Q30,162 39,162" fill="#e97824"/>
+<text x="42" y="191" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">user</text>
+<rect x="41" y="213" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="46" y="225" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="75" y="226" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="438" y="226" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int(50)</text>
+<rect x="31" y="231" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="241" r="2.3" fill="#aab4c2"/>
+<text x="75" y="246" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">username</text>
+<text x="438" y="246" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="54" cy="261" r="2.3" fill="#aab4c2"/>
+<text x="75" y="266" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">noHp</text>
+<text x="438" y="266" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="31" y="271" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="281" r="2.3" fill="#aab4c2"/>
+<text x="75" y="286" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">email</text>
+<text x="438" y="286" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="54" cy="301" r="2.3" fill="#aab4c2"/>
+<text x="75" y="306" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">password</text>
+<text x="438" y="306" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="31" y="311" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="321" r="2.3" fill="#aab4c2"/>
+<text x="75" y="326" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">role</text>
+<text x="438" y="326" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">enum</text>
+<circle cx="54" cy="341" r="2.3" fill="#aab4c2"/>
+<text x="75" y="346" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="438" y="346" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="31" y="351" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="361" r="2.3" fill="#aab4c2"/>
+<text x="75" y="366" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">last_online_at</text>
+<text x="438" y="366" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="30" y="395" width="420" height="378" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M39,395 H441 Q450,395 450,404 V441 H30 V404 Q30,395 39,395" fill="#e97824"/>
+<text x="42" y="424" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">turnamen</text>
+<rect x="41" y="446" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="46" y="458" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="75" y="459" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_turnamen</text>
+<text x="438" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="31" y="464" width="418" height="20" fill="#f7f9fc"/>
+<rect x="41" y="466" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="46" y="478" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="75" y="479" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user</text>
+<text x="438" y="479" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int(50)</text>
+<circle cx="54" cy="494" r="2.3" fill="#aab4c2"/>
+<text x="75" y="499" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">biaya_pendaftaran</text>
+<text x="438" y="499" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<rect x="31" y="504" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="514" r="2.3" fill="#aab4c2"/>
+<text x="75" y="519" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama_turnamen</text>
+<text x="438" y="519" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="54" cy="534" r="2.3" fill="#aab4c2"/>
+<text x="75" y="539" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">tgl_pelaksanaan</text>
+<text x="438" y="539" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">date</text>
+<rect x="31" y="544" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="554" r="2.3" fill="#aab4c2"/>
+<text x="75" y="559" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">kategori</text>
+<text x="438" y="559" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<circle cx="54" cy="574" r="2.3" fill="#aab4c2"/>
+<text x="75" y="579" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">lokasi</text>
+<text x="438" y="579" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(150)</text>
+<rect x="31" y="584" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="594" r="2.3" fill="#aab4c2"/>
+<text x="75" y="599" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">batas_pendaftaran</text>
+<text x="438" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">date</text>
+<circle cx="54" cy="614" r="2.3" fill="#aab4c2"/>
+<text x="75" y="619" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">kuota_tim</text>
+<text x="438" y="619" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">smallint unsigned</text>
+<rect x="31" y="624" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="634" r="2.3" fill="#aab4c2"/>
+<text x="75" y="639" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">hadiah</text>
+<text x="438" y="639" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(150)</text>
+<circle cx="54" cy="654" r="2.3" fill="#aab4c2"/>
+<text x="75" y="659" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">kontak</text>
+<text x="438" y="659" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(30)</text>
+<rect x="31" y="664" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="674" r="2.3" fill="#aab4c2"/>
+<text x="75" y="679" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">deskripsi</text>
+<text x="438" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<circle cx="54" cy="694" r="2.3" fill="#aab4c2"/>
+<text x="75" y="699" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">status</text>
+<text x="438" y="699" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="31" y="704" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="714" r="2.3" fill="#aab4c2"/>
+<text x="75" y="719" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">poster</text>
+<text x="438" y="719" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="54" cy="734" r="2.3" fill="#aab4c2"/>
+<text x="75" y="739" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">jam_mulai</text>
+<text x="438" y="739" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">time</text>
+<rect x="31" y="744" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="754" r="2.3" fill="#aab4c2"/>
+<text x="75" y="759" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">jam_selesai</text>
+<text x="438" y="759" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">time</text>
+<rect x="30" y="788" width="420" height="238" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M39,788 H441 Q450,788 450,797 V834 H30 V797 Q30,788 39,788" fill="#e97824"/>
+<text x="42" y="817" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">turnamen_peserta</text>
+<rect x="41" y="839" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="46" y="851" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="75" y="852" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="438" y="852" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="31" y="857" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="867" r="2.3" fill="#aab4c2"/>
+<text x="75" y="872" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_turnamen</text>
+<text x="438" y="872" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<circle cx="54" cy="887" r="2.3" fill="#aab4c2"/>
+<text x="75" y="892" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user</text>
+<text x="438" y="892" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="31" y="897" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="907" r="2.3" fill="#aab4c2"/>
+<text x="75" y="912" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama_tim</text>
+<text x="438" y="912" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="54" cy="927" r="2.3" fill="#aab4c2"/>
+<text x="75" y="932" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">kontak</text>
+<text x="438" y="932" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(30)</text>
+<rect x="31" y="937" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="947" r="2.3" fill="#aab4c2"/>
+<text x="75" y="952" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="438" y="952" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<circle cx="54" cy="967" r="2.3" fill="#aab4c2"/>
+<text x="75" y="972" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="438" y="972" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="31" y="977" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="987" r="2.3" fill="#aab4c2"/>
+<text x="75" y="992" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">status_pembayaran</text>
+<text x="438" y="992" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(32)</text>
+<circle cx="54" cy="1007" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1012" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_pembayaran</text>
+<text x="438" y="1012" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="30" y="1041" width="420" height="138" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M39,1041 H441 Q450,1041 450,1050 V1087 H30 V1050 Q30,1041 39,1041" fill="#e97824"/>
+<text x="42" y="1070" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">peringkat_pemain</text>
+<rect x="41" y="1092" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="46" y="1104" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="75" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_peringkat</text>
+<text x="438" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="31" y="1110" width="418" height="20" fill="#f7f9fc"/>
+<rect x="41" y="1112" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="46" y="1124" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="75" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user</text>
+<text x="438" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int(50)</text>
+<circle cx="54" cy="1140" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1145" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">level</text>
+<text x="438" y="1145" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="31" y="1150" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="1160" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1165" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">poin_kemenangan</text>
+<text x="438" y="1165" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="30" y="1194" width="420" height="138" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M39,1194 H441 Q450,1194 450,1203 V1240 H30 V1203 Q30,1194 39,1194" fill="#e97824"/>
+<text x="42" y="1223" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">sparing_session</text>
+<rect x="41" y="1245" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="46" y="1257" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="75" y="1258" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_sparing</text>
+<text x="438" y="1258" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="31" y="1263" width="418" height="20" fill="#f7f9fc"/>
+<rect x="41" y="1265" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="46" y="1277" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="75" y="1278" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user</text>
+<text x="438" y="1278" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int(50)</text>
+<circle cx="54" cy="1293" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">jadwal_sparing</text>
+<text x="438" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">date</text>
+<rect x="31" y="1303" width="418" height="20" fill="#f7f9fc"/>
+<rect x="41" y="1305" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="46" y="1317" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="75" y="1318" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user_lawan</text>
+<text x="438" y="1318" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int(50)</text>
+<rect x="30" y="1347" width="420" height="178" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M39,1347 H441 Q450,1347 450,1356 V1393 H30 V1356 Q30,1347 39,1347" fill="#e97824"/>
+<text x="42" y="1376" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">saran_kritik</text>
+<rect x="41" y="1398" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="46" y="1410" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="75" y="1411" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="438" y="1411" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="31" y="1416" width="418" height="20" fill="#f7f9fc"/>
+<rect x="41" y="1418" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="46" y="1430" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="75" y="1431" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user</text>
+<text x="438" y="1431" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int(50)</text>
+<circle cx="54" cy="1446" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1451" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="438" y="1451" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">date</text>
+<rect x="31" y="1456" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="1466" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1471" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">isi</text>
+<text x="438" y="1471" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(500)</text>
+<circle cx="54" cy="1486" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1491" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama</text>
+<text x="438" y="1491" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<rect x="31" y="1496" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="54" cy="1506" r="2.3" fill="#aab4c2"/>
+<text x="75" y="1511" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="438" y="1511" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="470" y="110" width="420" height="38" rx="10" fill="#2867a8"/>
+<text x="484" y="135" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Booking &amp; pembayaran</text>
+<rect x="470" y="162" width="420" height="178" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M479,162 H881 Q890,162 890,171 V208 H470 V171 Q470,162 479,162" fill="#2867a8"/>
+<text x="482" y="191" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">lapangan</text>
+<rect x="481" y="213" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="486" y="225" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="515" y="226" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_lapangan</text>
+<text x="878" y="226" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(11)</text>
+<rect x="471" y="231" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="241" r="2.3" fill="#aab4c2"/>
+<text x="515" y="246" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">tipe_lantai</text>
+<text x="878" y="246" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="494" cy="261" r="2.3" fill="#aab4c2"/>
+<text x="515" y="266" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">harga_per_jam</text>
+<text x="878" y="266" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<rect x="471" y="271" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="281" r="2.3" fill="#aab4c2"/>
+<text x="515" y="286" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">status_lapangan</text>
+<text x="878" y="286" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="494" cy="301" r="2.3" fill="#aab4c2"/>
+<text x="515" y="306" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama_lapangan</text>
+<text x="878" y="306" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="471" y="311" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="321" r="2.3" fill="#aab4c2"/>
+<text x="515" y="326" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">kapasitas</text>
+<text x="878" y="326" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">tinyint unsigned</text>
+<rect x="470" y="355" width="420" height="278" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M479,355 H881 Q890,355 890,364 V401 H470 V364 Q470,355 479,355" fill="#2867a8"/>
+<text x="482" y="384" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">booking</text>
+<rect x="481" y="406" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="486" y="418" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="515" y="419" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_booking</text>
+<text x="878" y="419" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="471" y="424" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="434" r="2.3" fill="#aab4c2"/>
+<text x="515" y="439" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user</text>
+<text x="878" y="439" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int(50)</text>
+<circle cx="494" cy="454" r="2.3" fill="#aab4c2"/>
+<text x="515" y="459" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_lapangan</text>
+<text x="878" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<rect x="471" y="464" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="474" r="2.3" fill="#aab4c2"/>
+<text x="515" y="479" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">tgl_main</text>
+<text x="878" y="479" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">date</text>
+<circle cx="494" cy="494" r="2.3" fill="#aab4c2"/>
+<text x="515" y="499" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">jam_mulai</text>
+<text x="878" y="499" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">time</text>
+<rect x="471" y="504" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="514" r="2.3" fill="#aab4c2"/>
+<text x="515" y="519" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">status_booking</text>
+<text x="878" y="519" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<circle cx="494" cy="534" r="2.3" fill="#aab4c2"/>
+<text x="515" y="539" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">total_bayar</text>
+<text x="878" y="539" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(10,2)</text>
+<rect x="471" y="544" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="554" r="2.3" fill="#aab4c2"/>
+<text x="515" y="559" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">durasi</text>
+<text x="878" y="559" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">tinyint unsigned</text>
+<circle cx="494" cy="574" r="2.3" fill="#aab4c2"/>
+<text x="515" y="579" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama_pemesan</text>
+<text x="878" y="579" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<rect x="471" y="584" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="594" r="2.3" fill="#aab4c2"/>
+<text x="515" y="599" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">no_hp_pemesan</text>
+<text x="878" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(20)</text>
+<circle cx="494" cy="614" r="2.3" fill="#aab4c2"/>
+<text x="515" y="619" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="878" y="619" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="470" y="648" width="420" height="158" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M479,648 H881 Q890,648 890,657 V694 H470 V657 Q470,648 479,648" fill="#2867a8"/>
+<text x="482" y="677" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">detail_item_booking</text>
+<rect x="481" y="699" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="486" y="711" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="515" y="712" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_detail</text>
+<text x="878" y="712" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="471" y="717" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="727" r="2.3" fill="#aab4c2"/>
+<text x="515" y="732" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_booking</text>
+<text x="878" y="732" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<circle cx="494" cy="747" r="2.3" fill="#aab4c2"/>
+<text x="515" y="752" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">subtotal</text>
+<text x="878" y="752" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(10,0)</text>
+<rect x="471" y="757" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="767" r="2.3" fill="#aab4c2"/>
+<text x="515" y="772" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_produk</text>
+<text x="878" y="772" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<circle cx="494" cy="787" r="2.3" fill="#aab4c2"/>
+<text x="515" y="792" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">kuantitas</text>
+<text x="878" y="792" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="470" y="821" width="420" height="218" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M479,821 H881 Q890,821 890,830 V867 H470 V830 Q470,821 479,821" fill="#2867a8"/>
+<text x="482" y="850" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">pembayaran</text>
+<rect x="481" y="872" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="486" y="884" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="515" y="885" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_pembayaran</text>
+<text x="878" y="885" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="471" y="890" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="900" r="2.3" fill="#aab4c2"/>
+<text x="515" y="905" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">tgl_bayar</text>
+<text x="878" y="905" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">date</text>
+<rect x="481" y="912" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="486" y="924" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="515" y="925" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_detail_item_booking</text>
+<text x="878" y="925" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="471" y="930" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="940" r="2.3" fill="#aab4c2"/>
+<text x="515" y="945" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">metode_bayar</text>
+<text x="878" y="945" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<circle cx="494" cy="960" r="2.3" fill="#aab4c2"/>
+<text x="515" y="965" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">status_pembayaran</text>
+<text x="878" y="965" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="471" y="970" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="980" r="2.3" fill="#aab4c2"/>
+<text x="515" y="985" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">bukti_transfer</text>
+<text x="878" y="985" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="494" cy="1000" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1005" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="878" y="1005" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="471" y="1010" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="1020" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">total_bayar</text>
+<text x="878" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<rect x="470" y="1054" width="420" height="118" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M479,1054 H881 Q890,1054 890,1063 V1100 H470 V1063 Q470,1054 479,1054" fill="#2867a8"/>
+<text x="482" y="1083" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">pembayaran_booking</text>
+<rect x="481" y="1105" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="486" y="1117" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="515" y="1118" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="878" y="1118" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="471" y="1123" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="1133" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_pembayaran</text>
+<text x="878" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<circle cx="494" cy="1153" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1158" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_booking</text>
+<text x="878" y="1158" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="470" y="1187" width="420" height="178" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M479,1187 H881 Q890,1187 890,1196 V1233 H470 V1196 Q470,1187 479,1187" fill="#2867a8"/>
+<text x="482" y="1216" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">produk_layanan</text>
+<rect x="481" y="1238" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="486" y="1250" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="515" y="1251" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_produk</text>
+<text x="878" y="1251" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="471" y="1256" width="418" height="20" fill="#f7f9fc"/>
+<rect x="481" y="1258" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="486" y="1270" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="515" y="1271" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_booking</text>
+<text x="878" y="1271" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<circle cx="494" cy="1286" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1291" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">harga_satuan</text>
+<text x="878" y="1291" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<rect x="471" y="1296" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="1306" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1311" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama_produk</text>
+<text x="878" y="1311" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="494" cy="1326" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1331" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">kategori</text>
+<text x="878" y="1331" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<rect x="471" y="1336" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="494" cy="1346" r="2.3" fill="#aab4c2"/>
+<text x="515" y="1351" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">stok</text>
+<text x="878" y="1351" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="910" y="110" width="420" height="38" rx="10" fill="#4b7f46"/>
+<text x="924" y="135" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Katalog &amp; pesanan</text>
+<rect x="910" y="162" width="420" height="258" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M919,162 H1321 Q1330,162 1330,171 V208 H910 V171 Q910,162 919,162" fill="#4b7f46"/>
+<text x="922" y="191" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">alats</text>
+<rect x="921" y="213" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="926" y="225" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="955" y="226" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_alat</text>
+<text x="1318" y="226" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="911" y="231" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="241" r="2.3" fill="#aab4c2"/>
+<text x="955" y="246" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama</text>
+<text x="1318" y="246" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(150)</text>
+<circle cx="934" cy="261" r="2.3" fill="#aab4c2"/>
+<text x="955" y="266" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">deskripsi</text>
+<text x="1318" y="266" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<rect x="911" y="271" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="281" r="2.3" fill="#aab4c2"/>
+<text x="955" y="286" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">harga_sewa</text>
+<text x="1318" y="286" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<circle cx="934" cy="301" r="2.3" fill="#aab4c2"/>
+<text x="955" y="306" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">stok</text>
+<text x="1318" y="306" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int unsigned</text>
+<rect x="911" y="311" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="321" r="2.3" fill="#aab4c2"/>
+<text x="955" y="326" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">satuan</text>
+<text x="1318" y="326" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<circle cx="934" cy="341" r="2.3" fill="#aab4c2"/>
+<text x="955" y="346" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">gambar</text>
+<text x="1318" y="346" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<rect x="911" y="351" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="361" r="2.3" fill="#aab4c2"/>
+<text x="955" y="366" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">aktif</text>
+<text x="1318" y="366" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">tinyint(1)</text>
+<circle cx="934" cy="381" r="2.3" fill="#aab4c2"/>
+<text x="955" y="386" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1318" y="386" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="911" y="391" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="401" r="2.3" fill="#aab4c2"/>
+<text x="955" y="406" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="1318" y="406" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="910" y="435" width="420" height="258" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M919,435 H1321 Q1330,435 1330,444 V481 H910 V444 Q910,435 919,435" fill="#4b7f46"/>
+<text x="922" y="464" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">makanans</text>
+<rect x="921" y="486" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="926" y="498" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="955" y="499" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_makanan</text>
+<text x="1318" y="499" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="911" y="504" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="514" r="2.3" fill="#aab4c2"/>
+<text x="955" y="519" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama</text>
+<text x="1318" y="519" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(150)</text>
+<circle cx="934" cy="534" r="2.3" fill="#aab4c2"/>
+<text x="955" y="539" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">deskripsi</text>
+<text x="1318" y="539" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<rect x="911" y="544" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="554" r="2.3" fill="#aab4c2"/>
+<text x="955" y="559" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">harga_sewa</text>
+<text x="1318" y="559" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<circle cx="934" cy="574" r="2.3" fill="#aab4c2"/>
+<text x="955" y="579" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">stok</text>
+<text x="1318" y="579" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int unsigned</text>
+<rect x="911" y="584" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="594" r="2.3" fill="#aab4c2"/>
+<text x="955" y="599" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">satuan</text>
+<text x="1318" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(50)</text>
+<circle cx="934" cy="614" r="2.3" fill="#aab4c2"/>
+<text x="955" y="619" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">gambar</text>
+<text x="1318" y="619" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<rect x="911" y="624" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="634" r="2.3" fill="#aab4c2"/>
+<text x="955" y="639" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">aktif</text>
+<text x="1318" y="639" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">tinyint(1)</text>
+<circle cx="934" cy="654" r="2.3" fill="#aab4c2"/>
+<text x="955" y="659" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1318" y="659" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="911" y="664" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="674" r="2.3" fill="#aab4c2"/>
+<text x="955" y="679" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="1318" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="910" y="708" width="420" height="218" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M919,708 H1321 Q1330,708 1330,717 V754 H910 V717 Q910,708 919,708" fill="#4b7f46"/>
+<text x="922" y="737" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">pesanans</text>
+<rect x="921" y="759" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="926" y="771" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="955" y="772" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_pesanan</text>
+<text x="1318" y="772" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="911" y="777" width="418" height="20" fill="#f7f9fc"/>
+<rect x="921" y="779" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="926" y="791" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="955" y="792" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_user</text>
+<text x="1318" y="792" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<circle cx="934" cy="807" r="2.3" fill="#aab4c2"/>
+<text x="955" y="812" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">status</text>
+<text x="1318" y="812" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="911" y="817" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="827" r="2.3" fill="#aab4c2"/>
+<text x="955" y="832" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">status_pembayaran</text>
+<text x="1318" y="832" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="934" cy="847" r="2.3" fill="#aab4c2"/>
+<text x="955" y="852" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">subtotal</text>
+<text x="1318" y="852" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<rect x="911" y="857" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="867" r="2.3" fill="#aab4c2"/>
+<text x="955" y="872" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">total</text>
+<text x="1318" y="872" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<circle cx="934" cy="887" r="2.3" fill="#aab4c2"/>
+<text x="955" y="892" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1318" y="892" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="911" y="897" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="907" r="2.3" fill="#aab4c2"/>
+<text x="955" y="912" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="1318" y="912" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="910" y="941" width="420" height="258" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M919,941 H1321 Q1330,941 1330,950 V987 H910 V950 Q910,941 919,941" fill="#4b7f46"/>
+<text x="922" y="970" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">detail_items</text>
+<rect x="921" y="992" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="926" y="1004" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="955" y="1005" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_detail_item</text>
+<text x="1318" y="1005" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="911" y="1010" width="418" height="20" fill="#f7f9fc"/>
+<rect x="921" y="1012" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="926" y="1024" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="955" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_pesanan</text>
+<text x="1318" y="1025" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="921" y="1032" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="926" y="1044" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="955" y="1045" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_alat</text>
+<text x="1318" y="1045" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="911" y="1050" width="418" height="20" fill="#f7f9fc"/>
+<rect x="921" y="1052" width="26" height="16" rx="4" fill="#a56b00"/>
+<text x="926" y="1064" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">FK</text>
+<text x="955" y="1065" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id_makanan</text>
+<text x="1318" y="1065" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<circle cx="934" cy="1080" r="2.3" fill="#aab4c2"/>
+<text x="955" y="1085" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">nama_item</text>
+<text x="1318" y="1085" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(150)</text>
+<rect x="911" y="1090" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="1100" r="2.3" fill="#aab4c2"/>
+<text x="955" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">jumlah</text>
+<text x="1318" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int unsigned</text>
+<circle cx="934" cy="1120" r="2.3" fill="#aab4c2"/>
+<text x="955" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">harga_satuan</text>
+<text x="1318" y="1125" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<rect x="911" y="1130" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="1140" r="2.3" fill="#aab4c2"/>
+<text x="955" y="1145" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">subtotal</text>
+<text x="1318" y="1145" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">decimal(12,2)</text>
+<circle cx="934" cy="1160" r="2.3" fill="#aab4c2"/>
+<text x="955" y="1165" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1318" y="1165" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="911" y="1170" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="934" cy="1180" r="2.3" fill="#aab4c2"/>
+<text x="955" y="1185" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="1318" y="1185" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="1350" y="110" width="420" height="38" rx="10" fill="#6e7480"/>
+<text x="1364" y="135" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Lainnya &amp; framework</text>
+<rect x="1350" y="162" width="420" height="218" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,162 H1761 Q1770,162 1770,171 V208 H1350 V171 Q1350,162 1359,162" fill="#6e7480"/>
+<text x="1362" y="191" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">users</text>
+<rect x="1361" y="213" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="225" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="226" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="1758" y="226" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="1351" y="231" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="241" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="246" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">name</text>
+<text x="1758" y="246" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="1374" cy="261" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="266" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">email</text>
+<text x="1758" y="266" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="1351" y="271" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="281" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="286" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">email_verified_at</text>
+<text x="1758" y="286" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<circle cx="1374" cy="301" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="306" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">password</text>
+<text x="1758" y="306" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="1351" y="311" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="321" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="326" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">remember_token</text>
+<text x="1758" y="326" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(100)</text>
+<circle cx="1374" cy="341" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="346" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1758" y="346" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="1351" y="351" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="361" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="366" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="1758" y="366" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="1350" y="395" width="420" height="118" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,395 H1761 Q1770,395 1770,404 V441 H1350 V404 Q1350,395 1359,395" fill="#6e7480"/>
+<text x="1362" y="424" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">viktor_</text>
+<rect x="1361" y="446" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="458" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="459" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="1758" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="1351" y="464" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="474" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="479" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1758" y="479" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<circle cx="1374" cy="494" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="499" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">updated_at</text>
+<text x="1758" y="499" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="1350" y="528" width="420" height="118" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,528 H1761 Q1770,528 1770,537 V574 H1350 V537 Q1350,528 1359,528" fill="#6e7480"/>
+<text x="1362" y="557" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">cache</text>
+<rect x="1361" y="579" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="591" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="592" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">key</text>
+<text x="1758" y="592" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="1351" y="597" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="607" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="612" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">value</text>
+<text x="1758" y="612" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">mediumtext</text>
+<circle cx="1374" cy="627" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="632" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">expiration</text>
+<text x="1758" y="632" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1350" y="661" width="420" height="118" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,661 H1761 Q1770,661 1770,670 V707 H1350 V670 Q1350,661 1359,661" fill="#6e7480"/>
+<text x="1362" y="690" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">cache_locks</text>
+<rect x="1361" y="712" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="724" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="725" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">key</text>
+<text x="1758" y="725" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="1351" y="730" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="740" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="745" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">owner</text>
+<text x="1758" y="745" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="1374" cy="760" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="765" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">expiration</text>
+<text x="1758" y="765" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1350" y="794" width="420" height="198" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,794 H1761 Q1770,794 1770,803 V840 H1350 V803 Q1350,794 1359,794" fill="#6e7480"/>
+<text x="1362" y="823" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">failed_jobs</text>
+<rect x="1361" y="845" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="857" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="858" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="1758" y="858" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="1351" y="863" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="873" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="878" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">uuid</text>
+<text x="1758" y="878" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="1374" cy="893" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="898" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">connection</text>
+<text x="1758" y="898" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<rect x="1351" y="903" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="913" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="918" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">queue</text>
+<text x="1758" y="918" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<circle cx="1374" cy="933" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="938" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">payload</text>
+<text x="1758" y="938" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">longtext</text>
+<rect x="1351" y="943" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="953" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="958" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">exception</text>
+<text x="1758" y="958" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">longtext</text>
+<circle cx="1374" cy="973" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="978" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">failed_at</text>
+<text x="1758" y="978" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="1350" y="1007" width="420" height="258" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,1007 H1761 Q1770,1007 1770,1016 V1053 H1350 V1016 Q1350,1007 1359,1007" fill="#6e7480"/>
+<text x="1362" y="1036" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">job_batches</text>
+<rect x="1361" y="1058" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="1070" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="1071" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="1758" y="1071" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="1351" y="1076" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1086" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1091" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">name</text>
+<text x="1758" y="1091" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="1374" cy="1106" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1111" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">total_jobs</text>
+<text x="1758" y="1111" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1351" y="1116" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1126" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1131" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">pending_jobs</text>
+<text x="1758" y="1131" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<circle cx="1374" cy="1146" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1151" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">failed_jobs</text>
+<text x="1758" y="1151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1351" y="1156" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1166" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1171" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">failed_job_ids</text>
+<text x="1758" y="1171" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">longtext</text>
+<circle cx="1374" cy="1186" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1191" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">options</text>
+<text x="1758" y="1191" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">mediumtext</text>
+<rect x="1351" y="1196" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1206" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1211" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">cancelled_at</text>
+<text x="1758" y="1211" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<circle cx="1374" cy="1226" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1231" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1758" y="1231" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1351" y="1236" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1246" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1251" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">finished_at</text>
+<text x="1758" y="1251" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1350" y="1280" width="420" height="198" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,1280 H1761 Q1770,1280 1770,1289 V1326 H1350 V1289 Q1350,1280 1359,1280" fill="#6e7480"/>
+<text x="1362" y="1309" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">jobs</text>
+<rect x="1361" y="1331" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="1343" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="1344" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="1758" y="1344" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<rect x="1351" y="1349" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1359" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1364" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">queue</text>
+<text x="1758" y="1364" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="1374" cy="1379" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1384" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">payload</text>
+<text x="1758" y="1384" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">longtext</text>
+<rect x="1351" y="1389" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1399" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1404" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">attempts</text>
+<text x="1758" y="1404" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">tinyint unsigned</text>
+<circle cx="1374" cy="1419" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1424" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">reserved_at</text>
+<text x="1758" y="1424" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1351" y="1429" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1439" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1444" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">available_at</text>
+<text x="1758" y="1444" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int unsigned</text>
+<circle cx="1374" cy="1459" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1464" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1758" y="1464" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int unsigned</text>
+<rect x="1350" y="1493" width="420" height="118" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,1493 H1761 Q1770,1493 1770,1502 V1539 H1350 V1502 Q1350,1493 1359,1493" fill="#6e7480"/>
+<text x="1362" y="1522" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">migrations</text>
+<rect x="1361" y="1544" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="1556" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="1557" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="1758" y="1557" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int unsigned</text>
+<rect x="1351" y="1562" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1572" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1577" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">migration</text>
+<text x="1758" y="1577" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="1374" cy="1592" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1597" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">batch</text>
+<text x="1758" y="1597" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="1350" y="1626" width="420" height="118" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,1626 H1761 Q1770,1626 1770,1635 V1672 H1350 V1635 Q1350,1626 1359,1626" fill="#6e7480"/>
+<text x="1362" y="1655" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">password_reset_tokens</text>
+<rect x="1361" y="1677" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="1689" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="1690" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">email</text>
+<text x="1758" y="1690" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="1351" y="1695" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1705" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1710" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">token</text>
+<text x="1758" y="1710" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<circle cx="1374" cy="1725" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1730" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">created_at</text>
+<text x="1758" y="1730" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">timestamp</text>
+<rect x="1350" y="1759" width="420" height="178" rx="9" fill="#ffffff" stroke="#d7dee8" stroke-width="1.2"/>
+<path d="M1359,1759 H1761 Q1770,1759 1770,1768 V1805 H1350 V1768 Q1350,1759 1359,1759" fill="#6e7480"/>
+<text x="1362" y="1788" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">sessions</text>
+<rect x="1361" y="1810" width="26" height="16" rx="4" fill="#13794b"/>
+<text x="1366" y="1822" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#ffffff">PK</text>
+<text x="1395" y="1823" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">id</text>
+<text x="1758" y="1823" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(255)</text>
+<rect x="1351" y="1828" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1838" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1843" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">user_id</text>
+<text x="1758" y="1843" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">bigint unsigned</text>
+<circle cx="1374" cy="1858" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1863" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">ip_address</text>
+<text x="1758" y="1863" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">varchar(45)</text>
+<rect x="1351" y="1868" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1878" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1883" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">user_agent</text>
+<text x="1758" y="1883" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">text</text>
+<circle cx="1374" cy="1898" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1903" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">payload</text>
+<text x="1758" y="1903" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">longtext</text>
+<rect x="1351" y="1908" width="418" height="20" fill="#f7f9fc"/>
+<circle cx="1374" cy="1918" r="2.3" fill="#aab4c2"/>
+<text x="1395" y="1923" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="600" fill="#273448">last_activity</text>
+<text x="1758" y="1923" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" fill="#718096">int</text>
+<rect x="30" y="1962" width="1780" height="310" rx="12" fill="#ffffff" stroke="#d7dee8"/>
+<text x="50" y="1996" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#172033">FOREIGN KEY YANG TERPASANG DI DATABASE</text>
+<text x="50" y="2019" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#56647a">PK = primary key ? FK = foreign key ? relasi berikut terbaca dari constraint MySQL</text>
+<text x="55" y="2053" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  detail_items.id_alat  ?  alats.id_alat</text>
+<text x="55" y="2081" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  detail_items.id_makanan  ?  makanans.id_makanan</text>
+<text x="55" y="2109" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  detail_items.id_pesanan  ?  pesanans.id_pesanan</text>
+<text x="55" y="2137" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  pembayaran.id_detail_item_booking  ?  detail_item_booking.id_detail</text>
+<text x="55" y="2165" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  peringkat_pemain.id_user  ?  user.id</text>
+<text x="55" y="2193" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  pesanans.id_user  ?  user.id</text>
+<text x="905" y="2053" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  produk_layanan.id_booking  ?  booking.id_booking</text>
+<text x="905" y="2081" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  saran_kritik.id_user  ?  user.id</text>
+<text x="905" y="2109" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  sparing_session.id_user  ?  user.id</text>
+<text x="905" y="2137" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  sparing_session.id_user_lawan  ?  user.id</text>
+<text x="905" y="2165" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#273448">?  turnamen.id_user  ?  user.id</text>
+<text x="50" y="2242" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" fill="#8a4b13">Catatan: kolom seperti booking.id_user, turnamen_peserta.id_turnamen/id_user/id_pembayaran, dan pembayaran_booking.* belum memiliki FK fisik; karena itu tidak ditampilkan sebagai constraint.</text>
+</svg>

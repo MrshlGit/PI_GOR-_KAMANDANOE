@@ -15,7 +15,7 @@ const initAdminDashboard = (root = document) => {
     })(start);
   });
 
-  // Grafik booking: ganti periode dengan data dari endpoint dashboard.
+  // Grafik booking
   const grafik = $('#grafik', root);
   if (grafik) {
     const area = $('#grafik-area', grafik);

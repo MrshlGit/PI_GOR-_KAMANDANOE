@@ -1,0 +1,81 @@
+<svg width="0" height="0" style="position:absolute">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-3.6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 14h5"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-1.04 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98 1.04 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="i-act" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+</svg>
+
+@php
+    $pemesananAktif = request()->routeIs('admin.pemesanan.*')
+        || request()->routeIs('admin.lapangan.*');
+    $menu = [
+        [
+            'Laporan Keuangan',
+            'cash',
+            route('admin.laporan-keuangan.index'),
+            request()->routeIs('admin.laporan-keuangan.*'),
+        ],
+        [
+            'Manajemen Akun',
+            'user',
+            route('admin.akun.index'),
+            request()->routeIs('admin.akun.*'),
+        ],
+        [
+            'Manajemen Turnamen',
+            'trophy',
+            route('admin.turnamen.index'),
+            request()->routeIs('admin.turnamen.*'),
+        ],
+    ];
+@endphp
+
+<aside class="sb" id="sb">
+    <a href="{{ route('admin.dashboard') }}" class="brand">GOR <span>Kamandanoe</span></a>
+
+    <nav class="menu">
+        <a href="{{ route('admin.dashboard') }}" @class(['on' => request()->routeIs('admin.dashboard')])>
+            <svg class="ic"><use href="#i-grid"/></svg> Dashboard
+        </a>
+        <details class="admin-menu-dropdown"@if ($pemesananAktif) open @endif>
+            <summary @class(['on' => $pemesananAktif])>
+                <svg class="ic"><use href="#i-cart"/></svg>
+                <span>Pemesanan</span>
+                <svg class="admin-menu-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                </svg>
+            </summary>
+            <div class="admin-menu-sub">
+                <a href="{{ route('admin.lapangan.index') }}" @class(['on' => request()->routeIs('admin.lapangan.*')])>Lapangan</a>
+                <a href="{{ route('admin.pemesanan.katalog.index', 'makanan') }}" @class(['on' => request()->routeIs('admin.pemesanan.katalog.index') && request()->route('kategori') === 'makanan'])>Konsumsi</a>
+                <a href="{{ route('admin.pemesanan.katalog.index', 'alat') }}" @class(['on' => request()->routeIs('admin.pemesanan.katalog.index') && request()->route('kategori') === 'alat'])>Alat</a>
+            </div>
+        </details>
+        @foreach ($menu as [$nama, $ikon, $url, $aktif])
+            <a href="{{ $url }}" @class(['on' => $aktif])>
+                <svg class="ic"><use href="#i-{{ $ikon }}"/></svg> {{ $nama }}
+            </a>
+        @endforeach
+    </nav>
+
+    <div class="me">
+        <span class="av">{{ strtoupper(substr(auth()->user()->username, 0, 1)) }}</span>
+        <div><b>{{ auth()->user()->username }}</b><small>Administrator</small></div>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9"/></svg>
+                Logout
+            </button>
+        </form>
+    </div>
+</aside>

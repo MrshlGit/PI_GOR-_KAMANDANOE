@@ -8,13 +8,15 @@
 
 @section('content')
     <div class="top">
-        <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+        <button class="burger" id="burger" aria-label="Menu"><svg class="ic">
+                <use href="#i-menu" />
+            </svg></button>
         <div class="judul">
             <h1>Manajemen Lapangan</h1>
         </div>
     </div>
 
-    {{-- Jadwal per jam dan konfirmasi booking yang menunggu. --}}
+    {{-- Jadwal per jam dan konfirmasi booking. --}}
     <section class="box schedule-box">
         <div class="box-h">
             <div class="section-heading">
@@ -54,27 +56,21 @@
                             <th class="court-name">
                                 <b>{{ $lapangan->nama_lapangan }}</b>
                                 <span class="court-floor">{{ $lapangan->tipe_lantai ?: 'Tipe lantai belum diatur' }}</span>
-                                <small class="court-rate">Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }} / jam</small>
+                                <small class="court-rate">Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }}
+                                    / jam</small>
                             </th>
                             @foreach ($slotRows[$lapangan->getKey()] ?? [] as $slot)
                                 @php
                                     $booking = $slot['booking'];
                                 @endphp
                                 <td @if ($slot['span'] > 1) colspan="{{ $slot['span'] }}" @endif>
-                                    <button
-                                        type="button"
+                                    <button type="button"
                                         class="slot slot-{{ $slot['status'] }} {{ $booking ? 'slot-booking' : '' }}"
-                                        data-modal="m-jadwal"
-                                        data-status="{{ $slot['status'] }}"
-                                        data-pesan="{{ $slot['pesan'] }}"
-                                        data-pemesan="{{ $slot['namaPemesan'] }}"
-                                        data-lapangan="{{ $lapangan->nama_lapangan }}"
-                                        data-jam="{{ $slot['jamSlot'] }}"
-                                        @if ($slot['status'] === 'pending')
-                                            data-action="{{ route('admin.lapangan.booking-status', $booking) }}"
-                                        @endif
-                                        aria-label="{{ $lapangan->nama_lapangan }}, {{ $slot['jamSlot'] }}: {{ $slot['pesan'] }} {{ $slot['namaPemesan'] }}"
-                                    >
+                                        data-modal="m-jadwal" data-status="{{ $slot['status'] }}" data-pesan="{{ $slot['pesan'] }}"
+                                        data-pemesan="{{ $slot['namaPemesan'] }}" data-lapangan="{{ $lapangan->nama_lapangan }}"
+                                        data-jam="{{ $slot['jamSlot'] }}" @if ($slot['status'] === 'pending')
+                                        data-action="{{ route('admin.lapangan.booking-status', $booking) }}" @endif aria-label="{{ $lapangan->nama_lapangan }}, {{ $slot['jamSlot'] }}: {{ $slot['pesan'] }} 
+                                                    {{ $slot['namaPemesan'] }}">
                                         @if ($booking)
                                             <span class="slot-booking-main">
                                                 <span class="slot-booking-name">{{ $slot['namaPemesan'] }}</span>
@@ -90,7 +86,10 @@
                             @endforeach
                         </tr>
                     @empty
-                        <tr><td class="empty-schedule" colspan="{{ count($jam) + 1 }}">Belum ada data lapangan. Tambahkan lapangan untuk mulai mengatur jadwal.</td></tr>
+                        <tr>
+                            <td class="empty-schedule" colspan="{{ count($jam) + 1 }}">Belum ada data lapangan.
+                                Tambahkan lapangan untuk mulai mengatur jadwal.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -119,18 +118,21 @@
                         ->values();
                     $bookingRingkas = $bookingsLapangan->first();
                     $menunggu = $bookingRingkas && strtolower((string) $bookingRingkas->status_booking) === 'menunggu';
-                    $statusKetersediaan = ! $aktif ? 'inactive' : ($menunggu ? 'pending' : ($bookingRingkas ? 'booked' : 'available'));
+                    $statusKetersediaan = !$aktif ? 'inactive' : ($menunggu ? 'pending' : ($bookingRingkas ? 'booked' : 'available'));
                     $namaBooking = $bookingRingkas
                         ? ($bookingRingkas->nama_pemesan ?: ($bookingRingkas->user?->username ?? 'Pengguna'))
                         : '';
                 @endphp
                 <article class="court-card">
                     <div class="court-card-media">
-                        <img src="{{ asset('img/'.$gambarLapangan) }}" alt="Lapangan {{ $lapangan->nama_lapangan }} dengan lantai {{ $lapangan->tipe_lantai ?: 'belum ditentukan' }}" loading="lazy">
-                        <span class="court-status {{ $aktif ? 'is-active' : 'is-inactive' }}">{{ $aktif ? 'Aktif' : 'Nonaktif' }}</span>
+                        <img src="{{ asset('img/' . $gambarLapangan) }}" alt="Lapangan {{ $lapangan->nama_lapangan }} dengan lantai
+                                 {{ $lapangan->tipe_lantai ?: 'belum ditentukan' }}" loading="lazy">
+                        <span
+                            class="court-status {{ $aktif ? 'is-active' : 'is-inactive' }}">{{ $aktif ? 'Aktif' : 'Nonaktif' }}</span>
                         <span class="court-surface">{{ $lapangan->tipe_lantai ?: 'Lantai belum diatur' }}</span>
                         <span class="court-label">Court #{{ $lapangan->getKey() }}</span>
                     </div>
+
                     <div class="court-card-body">
                         <div class="court-card-title">
                             <div>
@@ -143,7 +145,7 @@
                             </div>
                         </div>
                         <div class="court-availability {{ $statusKetersediaan }}">
-                            @if (! $aktif)
+                            @if (!$aktif)
                                 <strong>Nonaktif</strong>
                                 <span>Tidak menerima pemesanan</span>
                             @elseif ($bookingRingkas)
@@ -151,7 +153,7 @@
                                     $waktuMulai = \Carbon\Carbon::parse($bookingRingkas->jam_mulai);
                                     $waktuSelesai = $waktuMulai->copy()->addHours(max(1, (int) $bookingRingkas->durasi));
                                 @endphp
-                                <strong>{{ $menunggu ? 'Menunggu: '.$namaBooking : 'Dipakai: '.$namaBooking }}</strong>
+                                <strong>{{ $menunggu ? 'Menunggu: ' . $namaBooking : 'Dipakai: ' . $namaBooking }}</strong>
                                 <span>{{ $waktuMulai->format('H:i') }}–{{ $waktuSelesai->format('H:i') }} WIB</span>
                             @else
                                 <strong>Kosong</strong>
@@ -160,32 +162,30 @@
                         </div>
                         <ul class="court-facilities court-capacity-info" aria-label="Kapasitas lapangan">
                             <li>
-                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="10" cy="7" r="4" />
+                                    <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg>
                                 <span>Maks. {{ $lapangan->kapasitas }} orang</span>
                             </li>
+
                         </ul>
                         <p class="court-booking-count">{{ $bookingsLapangan->count() }} jadwal pada tanggal ini</p>
                         <div class="court-actions">
-                            <button
-                                type="button"
-                                class="btn manage-button"
-                                data-modal="m-ubah"
+                            <button type="button" class="btn manage-button" data-modal="m-ubah"
                                 data-action="{{ route('admin.lapangan.update', $lapangan) }}"
-                                data-id="{{ $lapangan->getKey() }}"
-                                data-nama="{{ $lapangan->nama_lapangan }}"
-                                data-tipe="{{ $lapangan->tipe_lantai }}"
-                                data-harga="{{ $lapangan->harga_per_jam }}"
+                                data-id="{{ $lapangan->getKey() }}" data-nama="{{ $lapangan->nama_lapangan }}"
+                                data-tipe="{{ $lapangan->tipe_lantai }}" data-harga="{{ $lapangan->harga_per_jam }}"
                                 data-kapasitas="{{ $lapangan->kapasitas }}"
-                                data-status="{{ $aktif ? 'Aktif' : 'Nonaktif' }}"
-                            >Kelola Lapangan</button>
-                            <button
-                                type="button"
-                                class="btn bahaya"
-                                data-modal="m-hapus"
+                                data-status="{{ $aktif ? 'Aktif' : 'Nonaktif' }}">Kelola Lapangan</button>
+                            <button type="button" class="btn bahaya" data-modal="m-hapus"
                                 data-action="{{ route('admin.lapangan.destroy', $lapangan) }}"
                                 data-nama="{{ $lapangan->nama_lapangan }}"
-                                aria-label="Hapus {{ $lapangan->nama_lapangan }}"
-                            ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg><span>Hapus</span></button>
+                                aria-label="Hapus {{ $lapangan->nama_lapangan }}"><svg class="ic" viewBox="0 0 24 24"
+                                    aria-hidden="true">
+                                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+                                </svg><span>Hapus</span></button>
                         </div>
                     </div>
                 </article>
@@ -196,36 +196,44 @@
     </section>
 
     @include('admin.pemesanan._booking-management')
-
     <div @class(['modal', 'open' => $errors->tambah->any()]) id="m-tambah">
         <div class="modal-box">
             <h3>Tambah Lapangan</h3>
             <form method="POST" action="{{ route('admin.lapangan.store') }}">
                 @csrf
                 <label class="fld">ID Lapangan
-                    <input type="text" name="id_lapangan" maxlength="11" value="{{ $errors->tambah->any() ? old('id_lapangan') : '' }}" required>
+                    <input type="text" name="id_lapangan" maxlength="11"
+                        value="{{ $errors->tambah->any() ? old('id_lapangan') : '' }}" required>
                     @error('id_lapangan', 'tambah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Nama Lapangan
-                    <input type="text" name="nama_lapangan" maxlength="20" value="{{ $errors->tambah->any() ? old('nama_lapangan') : '' }}" required>
+                    <input type="text" name="nama_lapangan" maxlength="20"
+                        value="{{ $errors->tambah->any() ? old('nama_lapangan') : '' }}" required>
                     @error('nama_lapangan', 'tambah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Tipe Lantai
-                    <input type="text" name="tipe_lantai" maxlength="100" value="{{ $errors->tambah->any() ? old('tipe_lantai') : '' }}" required>
+                    <input type="text" name="tipe_lantai" maxlength="100"
+                        value="{{ $errors->tambah->any() ? old('tipe_lantai') : '' }}" required>
                     @error('tipe_lantai', 'tambah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Harga per Jam (Rp)
-                    <input type="number" name="harga_per_jam" min="0" step="1000" value="{{ $errors->tambah->any() ? old('harga_per_jam') : '' }}" required>
+                    <input type="number" name="harga_per_jam" min="0" step="1000" value="{{ $errors->tambah->any() ? old('harga_per_jam') : '' }
+                        }" required>
                     @error('harga_per_jam', 'tambah') <span class="err">{{ $message }}</span> @enderror
                 </label>
+
+
                 <label class="fld">Kapasitas (orang)
-                    <input type="number" name="kapasitas" min="1" max="32" value="{{ $errors->tambah->any() ? old('kapasitas', 4) : 4 }}" required>
+                    <input type="number" name="kapasitas" min="1" max="32"
+                        value="{{ $errors->tambah->any() ? old('kapasitas', 4) : 4 }}" required>
                     @error('kapasitas', 'tambah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Status
                     <select name="status_lapangan" required>
-                        <option value="Aktif" @selected(! $errors->tambah->any() || old('status_lapangan') === 'Aktif')>Aktif</option>
-                        <option value="Nonaktif" @selected($errors->tambah->any() && old('status_lapangan') === 'Nonaktif')>Nonaktif</option>
+                        <option value="Aktif" @selected(!$errors->tambah->any() || old('status_lapangan') === 'Aktif')>Aktif
+                        </option>
+                        <option value="Nonaktif" @selected($errors->tambah->any() && old('status_lapangan') === 'Nonaktif')>
+                            Nonaktif</option>
                     </select>
                     @error('status_lapangan', 'tambah') <span class="err">{{ $message }}</span> @enderror
                 </label>
@@ -243,21 +251,26 @@
             <form method="POST" action="{{ $errors->ubah->any() ? route('admin.lapangan.update', old('_lapangan')) : '' }}">
                 @csrf
                 @method('PUT')
-                <input type="hidden" name="_lapangan" data-isi="id" value="{{ $errors->ubah->any() ? old('_lapangan') : '' }}">
+                <input type="hidden" name="_lapangan" data-isi="id"
+                    value="{{ $errors->ubah->any() ? old('_lapangan') : '' }}">
                 <label class="fld">Nama Lapangan
-                    <input type="text" name="nama_lapangan" maxlength="20" data-isi="nama" value="{{ $errors->ubah->any() ? old('nama_lapangan') : '' }}" required>
+                    <input type="text" name="nama_lapangan" maxlength="20" data-isi="nama" value="{{ $errors->ubah->any() ? old('nama_lapangan') : '' }
+                        }" required>
                     @error('nama_lapangan', 'ubah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Tipe Lantai
-                    <input type="text" name="tipe_lantai" maxlength="100" data-isi="tipe" value="{{ $errors->ubah->any() ? old('tipe_lantai') : '' }}" required>
+                    <input type="text" name="tipe_lantai" maxlength="100" data-isi="tipe" value="{{ $errors->ubah->any() ? old('tipe_lantai') : '' }
+                        }" required>
                     @error('tipe_lantai', 'ubah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Harga per Jam (Rp)
-                    <input type="number" name="harga_per_jam" min="0" step="1000" data-isi="harga" value="{{ $errors->ubah->any() ? old('harga_per_jam') : '' }}" required>
+                    <input type="number" name="harga_per_jam" min="0" step="1000" data-isi="harga" value="{{ $errors->ubah->any() ? old('harga_per_jam') : '' }
+                        }" required>
                     @error('harga_per_jam', 'ubah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Kapasitas (orang)
-                    <input type="number" name="kapasitas" min="1" max="32" data-isi="kapasitas" value="{{ $errors->ubah->any() ? old('kapasitas') : '' }}" required>
+                    <input type="number" name="kapasitas" min="1" max="32" data-isi="kapasitas" value="{{ $errors->ubah->any() ? old('kapasitas') : '' }
+                        }" required>
                     @error('kapasitas', 'ubah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <label class="fld">Status
@@ -265,6 +278,8 @@
                         <option value="Aktif">Aktif</option>
                         <option value="Nonaktif">Nonaktif</option>
                     </select>
+
+
                     @error('status_lapangan', 'ubah') <span class="err">{{ $message }}</span> @enderror
                 </label>
                 <div class="modal-aksi">
@@ -277,7 +292,9 @@
 
     <div class="modal hapus" id="m-hapus">
         <div class="modal-box">
-            <span class="warn"><svg class="ic"><use href="#i-warn"/></svg></span>
+            <span class="warn"><svg class="ic">
+                    <use href="#i-warn" />
+                </svg></span>
             <h3>Hapus Lapangan?</h3>
             <p class="muted">Lapangan yang memiliki riwayat pemesanan tidak dapat dihapus.</p>
             <div class="target" data-isi="nama"></div>
@@ -294,7 +311,9 @@
 
     <div class="modal schedule-modal" id="m-jadwal">
         <div class="modal-box">
-            <span class="schedule-alert-icon"><svg class="ic"><use href="#i-warn"/></svg></span>
+            <span class="schedule-alert-icon"><svg class="ic">
+                    <use href="#i-warn" />
+                </svg></span>
             <h3 data-isi="lapangan"></h3>
             <p class="muted" data-isi="jam"></p>
             <div class="schedule-message">
@@ -309,7 +328,8 @@
                 @method('PATCH')
                 <input type="hidden" name="tanggal" value="{{ $tanggal }}">
                 <div class="modal-aksi">
-                    <button type="submit" name="status_booking" value="dikonfirmasi" class="btn confirm-btn">Konfirmasi</button>
+                    <button type="submit" name="status_booking" value="dikonfirmasi"
+                        class="btn confirm-btn">Konfirmasi</button>
                     <button type="submit" name="status_booking" value="batal" class="btn merah">Tolak</button>
                 </div>
             </form>

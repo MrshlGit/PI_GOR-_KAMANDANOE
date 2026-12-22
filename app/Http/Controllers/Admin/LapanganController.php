@@ -179,7 +179,8 @@ class LapanganController extends Controller
     {
         if (Booking::where('id_lapangan', $lapangan->getKey())->exists()) {
             return redirect()->route('admin.lapangan.index')
-                ->with('galat', 'Lapangan tidak dapat dihapus karena memiliki riwayat pemesanan. Nonaktifkan lapangan jika tidak digunakan lagi.');
+                ->with('galat', 'Lapangan tidak dapat dihapus karena memiliki riwayat pemesanan. 
+                Nonaktifkan lapangan jika tidak digunakan lagi.');
         }
 
         $lapangan->delete();

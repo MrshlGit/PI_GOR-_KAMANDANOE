@@ -18,6 +18,7 @@ class Dashboard
                 'pendapatan_bulan_ini' => Booking::pendapatanBulanIni(),
                 'pemesanan_baru' => Booking::jumlahMenunggu(),
             ],
+            
             'booking' => Booking::terbaru(6),
             'lapangan' => Lapangan::denganStatus(),
             'grafik' => Booking::grafik('hari'),

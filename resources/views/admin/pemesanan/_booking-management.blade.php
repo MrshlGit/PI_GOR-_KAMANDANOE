@@ -22,7 +22,8 @@
                 <option value="">Pilih lapangan</option>
                 @foreach ($lapangans as $lapangan)
                     @if (strtolower((string) $lapangan->status_lapangan) !== 'nonaktif')
-                        <option value="{{ $lapangan->id_lapangan }}" data-price="{{ (float) $lapangan->harga_per_jam }}" @selected(old('id_lapangan') == $lapangan->id_lapangan)>{{ $lapangan->nama_lapangan }} · Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }}/jam</option>
+                        <option value="{{ $lapangan->id_lapangan }}" data-price="{{ (float) $lapangan->harga_per_jam }}" @selected(old('id_lapangan') == $lapangan->id_lapangan)>
+                        {{ $lapangan->nama_lapangan }} · Rp {{ number_format((float) $lapangan->harga_per_jam, 0, ',', '.') }}/jam</option>
                     @endif
                 @endforeach
             </select>

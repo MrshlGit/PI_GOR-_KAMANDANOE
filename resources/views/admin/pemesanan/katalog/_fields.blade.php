@@ -23,7 +23,8 @@
 <div class="catalog-form-row">
     <label>
         <span>Harga sewa (Rp)</span>
-        <input type="number" name="harga_sewa" min="0" step="0.01" value="{{ $useOldInput ? old('harga_sewa', $item?->harga_sewa ?? '') : ($item?->harga_sewa ?? '') }}" required>
+        <input type="number" name="harga_sewa" min="0" step="0.01" value="{
+        { $useOldInput ? old('harga_sewa', $item?->harga_sewa ?? '') : ($item?->harga_sewa ?? '') }}" required>
     </label>
     <label>
         <span>Stok awal</span>

@@ -33,6 +33,7 @@
     </section>
 
     <div class="finance-insights">
+        
         {{-- Ringkasan pelanggan dan komposisi kategori penjualan. --}}
         <section class="box finance-top-customers" aria-labelledby="top-customers-title">
             <div class="box-h">

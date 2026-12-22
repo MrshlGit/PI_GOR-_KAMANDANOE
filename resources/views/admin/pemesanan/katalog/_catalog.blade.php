@@ -22,7 +22,8 @@
                 <h2>Tambah {{ $judulKategori }}</h2>
             </div>
         </div>
-        <form method="POST" action="{{ route('admin.pemesanan.katalog.store', $kategori) }}" enctype="multipart/form-data" class="catalog-form">
+        <form method="POST" action="{{ route('admin.pemesanan.katalog.store', $kategori) }}
+        " enctype="multipart/form-data" class="catalog-form">
             @csrf
             @include('admin.pemesanan.katalog._fields', ['item' => null])
             <label class="catalog-active">
@@ -52,7 +53,8 @@
                 <article class="catalog-card">
                     <div class="catalog-card-top">
                         @if ($item->gambar)
-                            <img class="catalog-image" src="{{ asset($item->gambar) }}" alt="Foto {{ $item->nama }}" loading="lazy">
+                            <img class="catalog-image" src="{{ asset($item->gambar) }
+                            }" alt="Foto {{ $item->nama }}" loading="lazy">
                         @else
                             <div class="catalog-image catalog-image-empty" aria-label="Belum ada gambar">Belum ada gambar</div>
                         @endif
@@ -64,13 +66,15 @@
                         </div>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.pemesanan.katalog.update', [$kategori, $item->getKey()]) }}" enctype="multipart/form-data" class="catalog-form catalog-edit-form">
+                    <form method="POST" action="{{ route('admin.pemesanan.katalog.update', [$kategori, $item->getKey()]) }
+                    }" enctype="multipart/form-data" class="catalog-form catalog-edit-form">
                         @csrf
                         @method('PATCH')
                         @include('admin.pemesanan.katalog._fields', ['item' => $item])
                         <label class="catalog-active">
                             <input type="hidden" name="aktif" value="0">
-                            <input type="checkbox" name="aktif" value="1" @checked((string) old('item_id', '') === (string) $item->getKey() ? old('aktif', $item->aktif) : $item->aktif)>
+                            <input type="checkbox" name="aktif" value="1" @checked((string) old('item_id', '') === (string)
+                             $item->getKey() ? old('aktif', $item->aktif) : $item->aktif)>
                             Tampilkan untuk pemesanan user
                         </label>
                         <button type="submit" class="btn kuning">Simpan perubahan</button>
@@ -79,7 +83,9 @@
                     <div class="catalog-stock">
                         <div>
                             <span>Stok saat ini</span>
-                            <strong>{{ number_format((int) $item->stok, 0, ',', '.') }} {{ $kategori === 'makanan' && strtolower((string) $item->satuan) === 'sesi' ? 'porsi' : $item->satuan }}</strong>
+                            <strong>{{ number_format((int) $item->stok, 0, ',', '.') }} {{ $kategori === 'makanan' && strtolower((string) $item->satuan) === 'sesi'
+                             ? 'porsi' : 
+                            $item->satuan }}</strong>
                         </div>
                         <form method="POST" action="{{ route('admin.pemesanan.katalog.stock', [$kategori, $item->getKey()]) }}" class="catalog-stock-form">
                             @csrf
@@ -99,7 +105,8 @@
                         </form>
                     </div>
 
-                    <form method="POST" action="{{ route('admin.pemesanan.katalog.destroy', [$kategori, $item->getKey()]) }}" class="catalog-delete-form" onsubmit="return confirm('Hapus {{ $item->nama }} dari katalog?')">
+                    <form method="POST" action="{{ route('admin.pemesanan.katalog.destroy', [$kategori, $item->getKey()]) }}" class="catalog-delete-form" onsubmit="
+                    return confirm('Hapus {{ $item->nama }} dari katalog?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn bahaya">Hapus item</button>
@@ -170,9 +177,11 @@
                                     {{ $paymentVerified ? 'Terverifikasi' : ($hasPaymentProof ? 'Menunggu verifikasi' : 'Belum dibayar') }}
                                 </span>
                                 @if ($payment?->bukti_transfer && $payment?->id_pembayaran)
-                                    <a class="order-proof-link" href="{{ route('admin.laporan-keuangan.bukti', $payment->id_pembayaran) }}" target="_blank" rel="noopener">Lihat bukti</a>
+                                    <a class="order-proof-link" href="{{ route('admin.laporan-keuangan.bukti', $payment->id_pembayaran) }}
+                                    " target="_blank" rel="noopener">Lihat bukti</a>
                                 @endif
                             </td>
+                            
                             <td class="order-log-actions">
                                 @if ($kategori === 'alat' && $status === 'menunggu')
                                     <form method="POST" action="{{ route('admin.pemesanan.order-status', $order->id_pesanan) }}">
@@ -193,6 +202,7 @@
                                     <span class="muted">—</span>
                                 @endif
                             </td>
+
                         </tr>
                     @empty
                         <tr><td class="empty-bookings" colspan="7">Belum ada pesanan {{ strtolower($judulKategori) }} dari user.</td></tr>

@@ -10,20 +10,24 @@
     @php
         $pendapatan = (float) $statistik['pendapatan_bulan_ini'];
         $pendapatanTeks = $pendapatan >= 1000000
-            ? 'Rp '.number_format($pendapatan / 1000000, 1, ',', '.').' jt'
-            : 'Rp '.number_format($pendapatan, 0, ',', '.');
+            ? 'Rp ' . number_format($pendapatan / 1000000, 1, ',', '.') . ' jt'
+            : 'Rp ' . number_format($pendapatan, 0, ',', '.');
         $kartu = [
-            ['Total Pengguna',       $statistik['total_pengguna'], 'users', true],
-            ['Turnamen Aktif',       $statistik['turnamen_aktif'], 'trophy', true],
-            ['Pendapatan Bulan Ini', $pendapatanTeks,         'act', false],
-            ['Pemesanan Baru',       $statistik['pemesanan_baru'], 'cart', true],
+            ['Total Pengguna', $statistik['total_pengguna'], 'users', true],
+            ['Turnamen Aktif', $statistik['turnamen_aktif'], 'trophy', true],
+            ['Pendapatan Bulan Ini', $pendapatanTeks, 'act', false],
+            ['Pemesanan Baru', $statistik['pemesanan_baru'], 'cart', true],
         ];
         $periode = ['hari' => 'Hari', 'minggu' => 'Minggu', 'bulan' => 'Bulan', 'tahun' => 'Tahun'];
     @endphp
 
     <div class="top">
-        <button class="burger" id="burger" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
-        <div class="judul"><h1>Dashboard</h1></div>
+        <button class="burger" id="burger" aria-label="Menu"><svg class="ic">
+                <use href="#i-menu" />
+            </svg></button>
+        <div class="judul">
+            <h1>Dashboard</h1>
+        </div>
     </div>
 
     {{-- Ringkasan angka, grafik booking, kalender, daftar booking, dan status lapangan. --}}
@@ -31,13 +35,16 @@
         <section class="stats dashboard-stats">
             @foreach ($kartu as [$label, $nilai, $ikon, $hitung])
                 <div class="box stat">
-                    <div class="h">{{ $label }} <span class="ico"><svg class="ic"><use href="#i-{{ $ikon }}"/></svg></span></div>
+                    <div class="h">{{ $label }} <span class="ico"><svg class="ic">
+                                <use href="#i-{{ $ikon }}" />
+                            </svg></span></div>
                     <strong @if ($hitung) data-count="{{ $nilai }}" @endif>{{ $nilai }}</strong>
                 </div>
             @endforeach
         </section>
 
-        <section class="box dashboard-chart" id="grafik" data-url="{{ route('admin.grafik') }}" data-awal="{{ json_encode($grafik) }}">
+        <section class="box dashboard-chart" id="grafik" data-url="{{ route('admin.grafik') }}"
+            data-awal="{{ json_encode($grafik) }}">
             <div class="box-h">
                 <div>
                     <h2>Grafik Jumlah Booking</h2>
@@ -45,7 +52,8 @@
                 </div>
                 <div class="tabs" role="tablist">
                     @foreach ($periode as $kode => $nama)
-                        <button type="button" data-periode="{{ $kode }}" @class(['on' => $kode === 'hari'])>{{ $nama }}</button>
+                        <button type="button" data-periode="{{ $kode }}" @class(['on' => $kode === 'hari'])>
+                        {{ $nama }}</button>
                     @endforeach
                 </div>
             </div>
@@ -86,9 +94,9 @@
                             @php
                                 $status = strtolower($b->status_booking);
                                 $kelas = match ($status) {
-                                    'lunas'    => 'ok',
+                                    'lunas' => 'ok',
                                     'menunggu' => 'wait',
-                                    default    => '',
+                                    default => '',
                                 };
                             @endphp
                             <tr>
@@ -101,7 +109,9 @@
                                 <td><span class="pill {{ $kelas }}">{{ $b->status_booking }}</span></td>
                             </tr>
                         @empty
-                            <tr><td colspan="4">Belum ada pemesanan.</td></tr>
+                            <tr>
+                                <td colspan="4">Belum ada pemesanan.</td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -115,9 +125,12 @@
             <ul class="fl">
                 @forelse ($lapangan as $l)
                     <li>
-                        <span class="ico"><svg class="ic"><use href="#i-pin"/></svg></span>
+                        <span class="ico"><svg class="ic">
+                                <use href="#i-pin" />
+                            </svg></span>
                         {{ $l->nama_lapangan }}
-                        <span class="pill {{ $l->dipakai ? 'busy' : 'ok' }}">{{ $l->dipakai ? 'Dipakai' : 'Tersedia' }}</span>
+                        <span class="pill {{ $l->dipakai ? 'busy' : 'ok' }}">
+                        {{ $l->dipakai ?  'Dipakai' : 'Tersedia' }}</span>
                     </li>
                 @empty
                     <li>Belum ada data lapangan.</li>
@@ -138,7 +151,8 @@
             </div>
             <div class="feedback-panel-actions">
                 @if ($showAllFeedback)
-                    <div class="feedback-count" aria-label="{{ number_format($jumlahSaranKritik, 0, ',', '.') }} masukan diterima">
+                    <div class="feedback-count"
+                        aria-label="{{ number_format($jumlahSaranKritik, 0, ',', '.') }} masukan diterima">
                         <strong>{{ number_format($jumlahSaranKritik, 0, ',', '.') }}</strong>
                         <span>masukan diterima</span>
                     </div>
@@ -159,7 +173,9 @@
                 <article class="feedback-card">
                     <div class="feedback-card-heading">
                         <span class="feedback-type-icon" aria-hidden="true">
-                            <svg class="ic"><use href="#i-message"/></svg>
+                            <svg class="ic">
+                                <use href="#i-message" />
+                            </svg>
                         </span>
                         <span>Saran &amp; Kritik</span>
                     </div>
@@ -178,7 +194,9 @@
                         </span>
                         <span class="feedback-sender">{{ $pengirim }}</span>
                         <time class="feedback-date" datetime="{{ $saran->created_at?->toIso8601String() }}">
-                            <svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>
+                            <svg class="ic" aria-hidden="true">
+                                <use href="#i-cal" />
+                            </svg>
                             {{ $saran->created_at?->locale('id')->translatedFormat('d M Y, H:i') ?? '—' }}
                         </time>
                     </footer>
@@ -186,7 +204,9 @@
             @empty
                 <div class="feedback-empty">
                     <span class="feedback-empty-icon" aria-hidden="true">
-                        <svg class="ic"><use href="#i-message"/></svg>
+                        <svg class="ic">
+                            <use href="#i-message" />
+                        </svg>
                     </span>
                     <b>Belum ada masukan</b>
                     <span>Saran atau kritik dari pengguna akan muncul di sini.</span>
